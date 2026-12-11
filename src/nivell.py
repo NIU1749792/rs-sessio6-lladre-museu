@@ -1,0 +1,88 @@
+"""Constants i nivell fix de l'Increment 1 del joc El Lladre del Museu.
+
+Recull els paràmetres de l'apartat 1.1 i el nivell de l'apartat 1.2 de
+``SPECIFICATIONS.md``. Les posicions són el centre del quadrat de 20 x 20 px.
+"""
+
+# Paràmetres del joc (apartat 1.1)
+MAPA_AMPLADA = 1000
+MAPA_ALCADA = 800
+
+PASSOS_PER_SEGON = 20
+SEGONS_PER_PAS = 1 / PASSOS_PER_SEGON
+
+MIDA_PERSONATGE = 20
+MIDA_OBRA = 20
+
+VELOCITAT_LLADRE = 4
+VELOCITAT_GUARDA = 2
+
+NOMBRE_OBRES = 3
+NOMBRE_GUARDES = 1
+
+RADI_VISIO = 100
+ANGLE_VISIO = 90
+MIG_ANGLE_VISIO = ANGLE_VISIO / 2
+
+# Les parets no tapen la visió a l'Increment 1.
+PARETS_TAPEN_VISIO = False
+
+# 4 s seguits dins el con = 80 passos.
+PASSOS_ATRAPAT = 4 * PASSOS_PER_SEGON
+
+# 2 s seguits sense veure el lladre = 40 passos.
+PASSOS_PERDRE = 2 * PASSOS_PER_SEGON
+
+# Estats del guarda
+ESTAT_PATRULLANT = "Patrullant"
+ESTAT_PERSEGUINT = "Perseguint"
+ESTAT_TORNANT = "Tornant"
+
+# Resultats de la partida
+EN_CURS = "en_curs"
+VICTORIA = "victoria"
+DERROTA = "derrota"
+
+# Missatges que veu el jugador
+MISSATGE_VICTORIA = "Has guanyat"
+MISSATGE_DERROTA = "T'han atrapat"
+
+# Nivell de l'Increment 1 (apartat 1.2)
+POSICIO_LLADRE = (60, 740)
+
+SORTIDA = (20, 20, 60, 60)
+
+OBRES = [
+    (500, 380),
+    (900, 150),
+    (450, 730),
+]
+
+PARETS = [
+    (400, 300, 200, 20),
+    (600, 450, 20, 150),
+    (100, 400, 150, 20),
+]
+
+RUTA_GUARDA = [
+    (300, 250),
+    (800, 250),
+    (800, 650),
+    (300, 650),
+    (300, 250),
+]
+
+POSICIO_GUARDA = (300, 250)
+ESTAT_INICIAL_GUARDA = ESTAT_PATRULLANT
+DIRECCIO_INICIAL_GUARDA = (800, 250)
+
+NIVELL = {
+    "lladre": POSICIO_LLADRE,
+    "sortida": SORTIDA,
+    "obres": OBRES,
+    "parets": PARETS,
+    "ruta_guarda": RUTA_GUARDA,
+    "posicio_guarda": POSICIO_GUARDA,
+    "estat_guarda": ESTAT_INICIAL_GUARDA,
+    "direccio_guarda": DIRECCIO_INICIAL_GUARDA,
+}
