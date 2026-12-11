@@ -1,12 +1,286 @@
-# SPECIFICATIONS.md — Sistema Tasks_app (v1.0)
+# SPECIFICATIONS.md — El Lladre del Museu (v1.0)
 
 ## 1. Visió General
 
+Un joc 2D d'infiltració que es juga al navegador, on el jugador controla un lladre amb les fletxes del teclat.
+
+L'objectiu del joc és robar 3 obres d'un museu i escapar per la sortida, i la partida es perd si el guarda atrapa el lladre, és a dir, si el lladre és 4 s seguits dins el seu camp de visió.
+
+A l'Increment 1 (MVP) només hi haurà un guarda i les funcions bàsiques: que els personatges es moguin, que el lladre pugui robar les obres i que el guarda pugui patrullar la seva ruta, perseguir el lladre quan el veu i tornar a la ruta quan el perd. A l'Increment 1 les parets bloquegen el moviment, però no tapen la visió del guarda; que tapin la visió s'afegirà a l'Increment 2.
+
+El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfics i la lectura del teclat. Després hi haurà la part de Flask, que és tota la lògica del joc: el moviment, les col·lisions amb les parets, el comportament del guarda, robar les obres i la victòria o la derrota. El navegador envia les tecles a Flask, i Flask li retorna l'estat del joc per dibuixar-lo.
+
+### 1.1 Paràmetres del joc
+
+| Paràmetre | Valor |
+| --- | --- |
+| Mida del mapa | 1000 × 800 px. L'origen (0, 0) és la cantonada superior esquerra; la x creix cap a la dreta i la y cap avall. |
+| Passos del joc per segon | 20 (1 pas = 0,05 s) |
+| Mida del lladre, del guarda i de les obres | Quadrats de 20 × 20 px. La seva posició és el **centre** del quadrat. |
+| Velocitat del lladre | 4 px per pas (80 px/s) |
+| Velocitat del guarda | 2 px per pas (40 px/s) |
+| Nombre d'obres | 3 |
+| Nombre de guardes | 1 (diversos guardes a l'Increment 2) |
+| Radi del con de visió | 100 px, mesurats entre el centre del guarda i el centre del lladre |
+| Angle del con de visió | 90° en total (45° a cada costat de la direcció on mira el guarda) |
+| Direcció on mira el guarda | La direcció de l'últim moviment del guarda |
+| Les parets tapen la visió? | No a l'Increment 1 (sí a l'Increment 2) |
+| Temps dins el con per ser atrapat | 4 s seguits = 80 passos (es reinicia quan el lladre surt del con) |
+| Temps per perdre el lladre | 2 s seguits sense veure'l = 40 passos |
+
+### 1.2 Nivell de l'Increment 1
+
+Hi ha un sol nivell fix. Les parets i la sortida són rectangles definits per `(x, y, amplada, alçada)`, on `(x, y)` és la cantonada superior esquerra.
+
+| Element | Valor |
+| --- | --- |
+| Posició inicial del lladre | (60, 740) |
+| Sortida | Rectangle (20, 20, 60, 60) |
+| Obres | (500, 380), (900, 150) i (450, 730) |
+| Parets | (400, 300, 200, 20), (600, 450, 20, 150) i (100, 400, 150, 20) |
+| Ruta del guarda (tancada, es repeteix) | (300, 250) → (800, 250) → (800, 650) → (300, 650) → (300, 250) |
+| Posició inicial del guarda | (300, 250), en estat Patrullant, mirant cap a (800, 250) |
+
+Definicions que fan servir els requisits:
+- **Tocar**: dos quadrats o rectangles es toquen quan les seves àrees se solapen.
+- **Arribar a la sortida**: el quadrat del lladre toca el rectangle de la sortida.
+- **Arribar a un punt de la ruta**: el centre del guarda és a 2 px o menys del punt.
+
+### 1.3 Arquitectura i API
+
+- El navegador fa una petició `POST /api/pas` cada 50 ms amb les fletxes premudes en aquell moment, per exemple `{"tecles": ["ArrowRight"]}`. Si hi ha una fletxa horitzontal i una de vertical alhora, el lladre es mou en totes dues direccions.
+- Flask executa 1 pas de joc per cada petició i retorna l'estat complet del joc en JSON: el lladre, el guarda (posició, direcció i estat), les obres, les parets, la sortida, el marcador i el resultat (`en_curs`, `victoria` o `derrota`).
+- `POST /api/reiniciar` crea una partida nova. El navegador el crida en carregar la pàgina.
+- `GET /` retorna la pàgina del joc amb el Canvas de 1000 × 800 px.
+- Quan la partida ha acabat, `POST /api/pas` retorna l'estat sense canviar-lo.
+
+Ordre de cada pas de joc:
+1. Moure el lladre segons les tecles (RF-01, RF-02).
+2. Comprovar si toca una obra (RF-03) i si ha arribat a la sortida (RF-04, RF-05). Si guanya, el pas acaba aquí.
+3. Calcular si el guarda veu el lladre (RF-07), amb la posició nova del lladre i la posició i direcció actuals del guarda.
+4. Actualitzar els comptadors i fer les transicions d'estat del guarda (RF-09, RF-10, RF-11, RF-13).
+5. Comprovar la derrota (RF-12). Si perd, el pas acaba aquí.
+6. Moure el guarda segons el seu estat nou (RF-06, RF-09, RF-10). El guarda tampoc pot travessar parets: si el moviment el fa entrar en una paret, prova de moure's només en l'eix x i després només en l'eix y.
+7. Sumar 1 pas al temps de partida (RF-14).
+
 ## 2. User Stories (Històries d'Usuari)
 
-## 3. Models(Mermaid)
+Patró: **Com a** [rol], **vull** [acció], **per a** [benefici].
+
+- **US-01:** Com a jugador, vull moure el lladre en les 4 direccions (esquerra, dreta, amunt i avall) amb les fletxes del teclat per a desplaçar-me per la sala.
+- **US-02:** Com a jugador, vull robar una obra quan el lladre hi passa per sobre per a anar completant l'objectiu del joc.
+- **US-03:** Com a jugador, vull guanyar la partida quan el lladre arriba a la sortida amb les 3 obres per a completar el nivell.
+- **US-04:** Com a jugador, vull que el guarda patrulli una ruta determinada per a haver de planificar per on passa el lladre.
+- **US-05:** Com a jugador, vull que el guarda tingui un camp de visió per a saber quines zones he d'evitar.
+- **US-06:** Com a jugador, vull que el guarda persegueixi el lladre quan el veu per a tenir un repte en el joc.
+- **US-07:** Com a jugador, vull que el guarda perdi el lladre si deixa de veure'l durant 2 s i torni a la seva ruta per a poder escapar si m'allunyo a temps.
+- **US-08:** Com a jugador, vull perdre la partida si el lladre és 4 s seguits dins el camp de visió del guarda per a sentir el risc de ser descobert.
+- **US-09:** Com a jugador, vull veure un marcador amb les obres robades i el temps per a saber com va la partida.
+
+## 3. Models (Mermaid)
+
+### 3.1 Diagrama d'estats del guarda
+
+El guarda té tres estats: **Patrullant**, **Perseguint** i **Tornant**. La partida acaba en derrota quan el guarda atrapa el lladre. Cada transició segueix el format `esdeveniment [condició] / acció`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Patrullant
+    Patrullant : Patrullant
+    Patrullant : do / avançar 2 px per pas cap al següent punt de la ruta
+    Perseguint : Perseguint
+    Perseguint : entry / temps_sense_veure = 0
+    Perseguint : do / avançar 2 px per pas cap a l'última posició coneguda del lladre
+    Perseguint : do / actualitzar temps_dins_con i temps_sense_veure
+    Tornant : Tornant a la ruta
+    Tornant : do / avançar 2 px per pas cap al punt de la ruta més proper
+
+    Patrullant --> Perseguint : pas_de_joc [lladre dins el con] / guardar posició del lladre
+    Perseguint --> Tornant : pas_de_joc [temps_sense_veure >= 2 s] / buscar el punt de la ruta més proper
+    Tornant --> Perseguint : pas_de_joc [lladre dins el con] / guardar posició del lladre
+    Tornant --> Patrullant : pas_de_joc [ha arribat a la ruta] / reprendre la ruta
+    Perseguint --> [*] : pas_de_joc [temps_dins_con >= 4 s] / atrapar el lladre
+```
+
+- **pas_de_joc** és l'esdeveniment que Flask genera 20 vegades per segon (cada 0,05 s). A cada pas es comproven les condicions de les transicions.
+- **lladre dins el con** vol dir que la distància entre el guarda i el lladre és de 100 px o menys i que el lladre és a 45° o menys de la direcció on mira el guarda (90° en total). A l'Increment 1 les parets no tapen la visió.
+- **temps_dins_con** suma 0,05 s a cada pas en què el guarda veu el lladre, i torna a 0 quan el lladre surt del con. Per això els 4 s han de ser seguits.
+- **temps_sense_veure** suma 0,05 s a cada pas en què el guarda no veu el lladre, i torna a 0 quan el torna a veure.
+- Mentre és a Perseguint i veu el lladre, el guarda actualitza a cada pas l'última posició coneguda del lladre.
+- En arribar a la ruta (Tornant → Patrullant), el guarda continua cap al punt següent d'aquell punt de la ruta.
+- L'estat final només representa la derrota. Si el jugador guanya, la partida s'atura i el guarda deixa de moure's en l'estat on sigui.
+
+### 3.2 Diagrama de flux: un pas de joc
+
+```mermaid
+flowchart TD
+    A(( )) --> B(Rebre les tecles del navegador)
+    B --> C(Moure el lladre si no hi ha cap paret ni vora del mapa)
+    C --> D{Toca una obra no robada?}
+    D -- Sí --> E(Marcar l'obra com a robada)
+    D -- No --> F{És a la sortida amb 3 obres?}
+    E --> F
+    F -- Sí --> G(Mostrar Has guanyat)
+    F -- No --> H(Actualitzar el guarda segons el seu estat)
+    H --> I{El lladre és dins el con?}
+    I -- Sí --> J(Sumar 0,05 s a temps_dins_con)
+    I -- No --> K(Posar temps_dins_con a 0)
+    J --> L{temps_dins_con >= 4 s?}
+    L -- Sí --> M(Mostrar T'han atrapat)
+    L -- No --> N(Enviar l'estat del joc al navegador)
+    K --> N
+    N --> B
+    G --> Z((( )))
+    M --> Z
+```
 
 ## 4. Requisits
 
-## 5. Criteris d’acceptació i proves (Gherkin scenarios)
+Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / hauria de / podrà + procés + objecte + [detalls]*.
 
+### 4.1 Requisits funcionals (RF)
+
+| ID | Requisit | US |
+| --- | --- | --- |
+| RF-01 | Tan aviat com el jugador premi una fletxa del teclat, el sistema ha de moure el lladre 4 px per pas de joc en la direcció de la fletxa. | US-01 |
+| RF-02 | Si el moviment del lladre el fa entrar en una paret o sortir del mapa de 1000 × 800 px, el sistema ha de mantenir el lladre a la posició on era. | US-01 |
+| RF-03 | Tan aviat com el lladre toqui una obra que no ha estat robada, el sistema ha de marcar l'obra com a robada i treure-la del mapa. | US-02 |
+| RF-04 | Si el lladre arriba a la sortida amb les 3 obres robades, el sistema ha d'acabar la partida amb victòria i mostrar el missatge "Has guanyat". | US-03 |
+| RF-05 | Si el lladre arriba a la sortida amb menys de 3 obres robades, el sistema ha de continuar la partida sense cap canvi. | US-03 |
+| RF-06 | Si el guarda és en estat Patrullant, el sistema ha de moure el guarda 2 px per pas de joc cap al següent punt de la seva ruta, que és tancada i es repeteix. | US-04 |
+| RF-07 | El sistema ha de considerar que el guarda veu el lladre si la distància entre tots dos és de 100 px o menys i el lladre és a 45° o menys de la direcció on mira el guarda. A l'Increment 1 les parets no tapen la visió. | US-05 |
+| RF-08 | El sistema ha de dibuixar al mapa el camp de visió del guarda. | US-05 |
+| RF-09 | Tan aviat com el guarda vegi el lladre en estat Patrullant o Tornant, el sistema ha de canviar el guarda a l'estat Perseguint i moure'l 2 px per pas de joc cap a la posició del lladre. | US-06 |
+| RF-10 | Si el guarda en estat Perseguint porta 2 s seguits sense veure el lladre, el sistema ha de canviar el guarda a l'estat Tornant i moure'l cap al punt de la seva ruta més proper. | US-07 |
+| RF-11 | Tan aviat com el guarda en estat Tornant arribi a la seva ruta, el sistema ha de canviar el guarda a l'estat Patrullant. | US-07 |
+| RF-12 | Si el lladre és 4 s seguits dins el camp de visió del guarda, el sistema ha d'acabar la partida amb derrota i mostrar el missatge "T'han atrapat". | US-08 |
+| RF-13 | Tan aviat com el lladre surti del camp de visió del guarda, el sistema ha de reiniciar a 0 el temps que el lladre porta dins el camp de visió. | US-08 |
+| RF-14 | El sistema ha de proveir al jugador la capacitat de veure un marcador amb el nombre d'obres robades (de 0 a 3) i el temps de partida en segons. | US-09 |
+
+### 4.2 Requisits no funcionals (RNF)
+
+| ID | Requisit | Tipus |
+| --- | --- | --- |
+| RNF-01 | El sistema ha de calcular 20 passos de joc per segon. | Rendiment |
+| RNF-02 | El sistema ha d'executar tota la lògica del joc (moviment, col·lisions, guarda, victòria i derrota) al servidor Flask, en Python. | Arquitectura |
+| RNF-03 | El navegador només ha d'enviar a Flask les tecles premudes i dibuixar al Canvas l'estat del joc que rep. | Arquitectura |
+| RNF-04 | El sistema ha de permetre provar la lògica del joc amb pytest sense obrir el navegador. | Provabilitat |
+| RNF-05 | El sistema ha de funcionar en la versió actual de Chrome i de Firefox sense instal·lar cap complement. | Portabilitat |
+
+## 5. Criteris d'acceptació i proves (Gherkin scenarios)
+
+Cada escenari (GS) és un criteri d'acceptació amb valors concrets i es converteix en un test de pytest. Un pas de joc dura 0,05 s, de manera que 2 s són 40 passos i 4 s són 80 passos. Els escenaris fan servir posicions pròpies (no les del nivell de l'apartat 1.2); els elements que no s'esmenten no hi són.
+
+```gherkin
+# Moviment del lladre (US-01)
+Escenari: GS-01 El lladre es mou amb una fletxa (RF-01)
+  Donat que el lladre és a (100, 100) i no té cap paret a la dreta
+  Quan el jugador prem la fletxa dreta durant 1 pas de joc
+  Llavors el lladre és a (104, 100)
+
+Escenari: GS-02 Una paret bloqueja el lladre (RF-02)
+  Donat que el lladre és a (100, 100)
+  I hi ha una paret (110, 80, 20, 40) just a la seva dreta
+  Quan el jugador prem la fletxa dreta durant 1 pas de joc
+  Llavors el lladre continua a (100, 100)
+
+Escenari: GS-03 El lladre no surt del mapa (RF-02)
+  Donat que el lladre és a (990, 400), tocant la vora dreta del mapa
+  Quan el jugador prem la fletxa dreta durant 1 pas de joc
+  Llavors el lladre continua a (990, 400)
+
+# Obres i victòria (US-02, US-03)
+Escenari: GS-04 Robar una obra (RF-03)
+  Donat que el lladre té 0 obres robades i hi ha una obra a (300, 200)
+  Quan el lladre arriba a (300, 200)
+  Llavors l'obra desapareix del mapa
+  I el lladre té 1 obra robada
+
+Escenari: GS-05 Guanyar amb les 3 obres (RF-04)
+  Donat que el lladre té 3 obres robades
+  Quan el lladre arriba a la sortida
+  Llavors la partida acaba amb victòria
+  I es mostra el missatge "Has guanyat"
+
+Escenari: GS-06 Arribar a la sortida sense totes les obres (RF-05)
+  Donat que el lladre té 2 obres robades
+  Quan el lladre arriba a la sortida
+  Llavors la partida continua
+  I el lladre continua tenint 2 obres robades
+
+# Guarda (US-04 a US-07)
+Escenari: GS-07 El guarda patrulla la seva ruta (RF-06)
+  Donat que el guarda és en estat Patrullant a (500, 100)
+  I el següent punt de la seva ruta és (600, 100)
+  I el lladre és fora del seu camp de visió
+  Quan passa 1 pas de joc
+  Llavors el guarda és a (502, 100)
+
+Escenari: GS-08 El guarda veu el lladre (RF-07)
+  Donat que el guarda és a (500, 400) mirant cap a la dreta
+  Quan el lladre és a (580, 400), a 80 px i 0° de la seva direcció
+  Llavors el guarda veu el lladre
+
+Escenari: GS-09 El lladre és massa lluny (RF-07)
+  Donat que el guarda és a (500, 400) mirant cap a la dreta
+  Quan el lladre és a (620, 400), a 120 px
+  Llavors el guarda no veu el lladre
+
+Escenari: GS-10 El lladre és fora de l'angle de visió (RF-07)
+  Donat que el guarda és a (500, 400) mirant cap a la dreta
+  Quan el lladre és a (500, 480), a 80 px però a 90° de la seva direcció
+  Llavors el guarda no veu el lladre
+
+Escenari: GS-11 A l'Increment 1 les parets no tapen la visió (RF-07)
+  Donat que el guarda és a (500, 400) mirant cap a la dreta
+  I hi ha una paret (530, 380, 10, 40) entre el guarda i el punt (580, 400)
+  Quan el lladre és a (580, 400)
+  Llavors el guarda veu el lladre
+
+Escenari: GS-12 El guarda comença a perseguir (RF-09)
+  Donat que el guarda és en estat Patrullant a (500, 400) mirant cap a la dreta
+  Quan el lladre entra al seu camp de visió a (580, 400)
+  Llavors el guarda passa a l'estat Perseguint
+  I en el mateix pas el guarda es mou fins a (502, 400)
+
+Escenari: GS-13 El guarda perd el lladre després de 2 s (RF-10)
+  Donat que el guarda és en estat Perseguint
+  Quan el lladre és fora del seu camp de visió durant 40 passos seguits
+  Llavors el guarda passa a l'estat Tornant
+
+Escenari: GS-14 El guarda encara no perd el lladre (RF-10)
+  Donat que el guarda és en estat Perseguint
+  Quan el lladre és fora del seu camp de visió durant 30 passos seguits
+  Llavors el guarda continua en estat Perseguint
+
+Escenari: GS-15 El guarda torna a patrullar (RF-11)
+  Donat que el guarda és en estat Tornant
+  Quan el guarda arriba a un punt de la seva ruta
+  Llavors el guarda passa a l'estat Patrullant
+
+Escenari: GS-16 El guarda torna a veure el lladre mentre torna (RF-09)
+  Donat que el guarda és en estat Tornant
+  Quan el lladre entra al seu camp de visió
+  Llavors el guarda passa a l'estat Perseguint
+
+# Derrota i marcador (US-08, US-09)
+Escenari: GS-17 El guarda atrapa el lladre (RF-12)
+  Donat que la partida està en curs
+  Quan el lladre és dins el camp de visió del guarda durant 80 passos seguits
+  Llavors la partida acaba amb derrota
+  I es mostra el missatge "T'han atrapat"
+
+Escenari: GS-18 El temps dins el camp de visió es reinicia (RF-13)
+  Donat que el lladre ha estat dins el camp de visió del guarda durant 60 passos seguits
+  Quan el lladre surt del camp de visió durant 1 pas
+  I després torna a entrar-hi durant 40 passos
+  Llavors la partida continua
+  I el temps dins el camp de visió és de 2 s
+
+Escenari: GS-19 El marcador mostra l'estat de la partida (RF-14)
+  Donat que el lladre ha robat 1 obra
+  Quan han passat 30 s (600 passos) des de l'inici de la partida
+  Llavors el marcador mostra "Obres: 1/3" i "Temps: 30 s"
+```
+
+Els requisits no funcionals es comproven d'aquesta manera: RNF-01 i RNF-04 amb tests de pytest que criden directament la lògica del joc, i RNF-02, RNF-03 i RNF-05 revisant el codi i provant el joc als dos navegadors.
