@@ -2,21 +2,27 @@
 
 try:
     from nivell import (
+        EN_CURS,
         MAPA_ALCADA,
         MAPA_AMPLADA,
         MIDA_OBRA,
         MIDA_PERSONATGE,
+        MISSATGE_VICTORIA,
         NIVELL,
         VELOCITAT_LLADRE,
+        VICTORIA,
     )
 except ModuleNotFoundError:
     from src.nivell import (
+        EN_CURS,
         MAPA_ALCADA,
         MAPA_AMPLADA,
         MIDA_OBRA,
         MIDA_PERSONATGE,
+        MISSATGE_VICTORIA,
         NIVELL,
         VELOCITAT_LLADRE,
+        VICTORIA,
     )
 
 
@@ -64,7 +70,7 @@ class Joc:
 
         self.obres_robades = 0
         self.temps_passos = 0
-        self.resultat = "en_curs"
+        self.resultat = EN_CURS
         self.missatge = ""
 
     def _dins_mapa(self, centre):
@@ -113,14 +119,41 @@ class Joc:
                 cy = nova_y[1]
         self.lladre = (cx, cy)
 
+    def _recollir_obres(self):
+        rect_lladre = _quadrat_centre(self.lladre, self.mida_personatge)
+        for obra in self.obres:
+            if obra["robada"]:
+                continue
+            rect_obra = _quadrat_centre(obra["posicio"], self.mida_obra)
+            if _rectangles_se_solapen(rect_lladre, rect_obra):
+                obra["robada"] = True
+                self.obres_robades += 1
+
+    def _a_sortida(self):
+        rect_lladre = _quadrat_centre(self.lladre, self.mida_personatge)
+        return _rectangles_se_solapen(rect_lladre, self.sortida)
+
+    def _comprovar_sortida(self):
+        if not self._a_sortida():
+            return False
+        if self.obres_robades == len(self.obres):
+            self.resultat = VICTORIA
+            self.missatge = MISSATGE_VICTORIA
+            return True
+        return False
+
     def pas(self, tecles=None):
         """Executa un pas de joc (0,05 s)."""
         if tecles is None:
             tecles = []
-        if self.resultat != "en_curs":
+        if self.resultat != EN_CURS:
             return self.a_diccionari()
 
         self._moure_lladre(tecles)
+        self._recollir_obres()
+        if self._comprovar_sortida():
+            self.temps_passos += 1
+            return self.a_diccionari()
         self.temps_passos += 1
         return self.a_diccionari()
 
