@@ -6,7 +6,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (1.1 → 1.10).
 
 ### Tasques d'Execució:
 - [x] Tasca 1.1: Crear l'estructura de directoris (`src/`, `src/templates/`, `src/static/`, `test/`) i `src/nivell.py` amb els paràmetres i el nivell dels apartats 1.1 i 1.2 de `SPECIFICATIONS.md`.
-- [ ] Tasca 1.2: Crear a `src/joc.py` la classe del joc amb una configuració opcional, el mètode `pas(tecles)` i el mètode `a_diccionari()`, i implementar el moviment del lladre amb les col·lisions amb parets i vores del mapa. (RF-01, RF-02)
+- [x] Tasca 1.2: Crear a `src/joc.py` la classe del joc amb una configuració opcional, el mètode `pas(tecles)` i el mètode `a_diccionari()`, i implementar el moviment del lladre amb les col·lisions amb parets i vores del mapa. (RF-01, RF-02)
 - [ ] Tasca 1.3: Crear `test/test_joc.py` amb els tests dels escenaris GS-01, GS-02 i GS-03 i verificar que passen.
 - [ ] Tasca 1.4: Implementar robar obres i arribar a la sortida (victòria o continuar), i afegir els tests GS-04, GS-05 i GS-06. (RF-03, RF-04, RF-05)
 - [ ] Tasca 1.5: Implementar el càlcul del camp de visió del guarda (distància i angle, sense tenir en compte les parets), i afegir els tests GS-08, GS-09, GS-10 i GS-11. (RF-07)
