@@ -246,3 +246,76 @@ def test_gs16_guarda_torna_a_veure_lladre_mentre_torna():
     joc.pas([])
 
     assert joc.estat_guarda == "Perseguint"
+
+
+def test_gs17_guarda_atrapa_el_lladre():
+    joc = Joc(
+        {
+            "lladre": (560, 400),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Perseguint",
+            "ultima_posicio_lladre": (560, 400),
+            "temps_sense_veure": 0,
+            "parets": [],
+        }
+    )
+
+    for _ in range(80):
+        joc.pas([])
+
+    assert joc.resultat == "derrota"
+    assert joc.missatge == "T'han atrapat"
+
+
+def test_gs18_temps_dins_con_es_reinicia():
+    joc = Joc(
+        {
+            "lladre": (560, 400),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Perseguint",
+            "ultima_posicio_lladre": (560, 400),
+            "temps_sense_veure": 0,
+            "parets": [],
+        }
+    )
+
+    for _ in range(60):
+        joc.pas([])
+    assert joc.temps_dins_con == 60
+
+    joc.lladre = (500, 700)
+    joc.pas([])
+    assert joc.temps_dins_con == 0
+
+    joc.lladre = (joc.posicio_guarda[0] + 10, joc.posicio_guarda[1])
+    for _ in range(40):
+        joc.pas([])
+
+    assert joc.resultat == "en_curs"
+    assert joc.temps_dins_con == 40
+
+
+def test_gs19_marcador_mostra_estat_de_la_partida():
+    joc = Joc(
+        {
+            "lladre": (900, 700),
+            "posicio_guarda": (100, 100),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Patrullant",
+            "ruta_guarda": [(100, 100)],
+            "obres": [(200, 200), (300, 300), (400, 400)],
+            "sortida": (0, 0, 10, 10),
+            "parets": [],
+        }
+    )
+    joc.obres[0]["robada"] = True
+    joc.obres_robades = 1
+
+    for _ in range(600):
+        joc.pas([])
+
+    marcador = joc.a_diccionari()["marcador"]
+    assert marcador["obres_text"] == "Obres: 1/3"
+    assert marcador["temps_text"] == "Temps: 30 s"

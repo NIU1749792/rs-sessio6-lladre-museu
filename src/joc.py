@@ -4,6 +4,7 @@ import math
 
 try:
     from nivell import (
+        DERROTA,
         EN_CURS,
         ESTAT_PATRULLANT,
         ESTAT_PERSEGUINT,
@@ -13,8 +14,11 @@ try:
         MIDA_OBRA,
         MIDA_PERSONATGE,
         MIG_ANGLE_VISIO,
+        MISSATGE_DERROTA,
         MISSATGE_VICTORIA,
         NIVELL,
+        PASSOS_ATRAPAT,
+        PASSOS_PER_SEGON,
         PASSOS_PERDRE,
         RADI_VISIO,
         VELOCITAT_GUARDA,
@@ -23,6 +27,7 @@ try:
     )
 except ModuleNotFoundError:
     from src.nivell import (
+        DERROTA,
         EN_CURS,
         ESTAT_PATRULLANT,
         ESTAT_PERSEGUINT,
@@ -32,8 +37,11 @@ except ModuleNotFoundError:
         MIDA_OBRA,
         MIDA_PERSONATGE,
         MIG_ANGLE_VISIO,
+        MISSATGE_DERROTA,
         MISSATGE_VICTORIA,
         NIVELL,
+        PASSOS_ATRAPAT,
+        PASSOS_PER_SEGON,
         PASSOS_PERDRE,
         RADI_VISIO,
         VELOCITAT_GUARDA,
@@ -238,9 +246,11 @@ class Joc:
     def _actualitzar_guarda(self):
         veu = self._guarda_veu_lladre()
         if veu:
+            self.temps_dins_con += 1
             self.ultima_posicio_lladre = tuple(self.lladre)
             self.temps_sense_veure = 0
         else:
+            self.temps_dins_con = 0
             if self.estat_guarda == ESTAT_PERSEGUINT:
                 self.temps_sense_veure += 1
 
@@ -256,7 +266,14 @@ class Joc:
                 self.objectiu_tornada = self._punt_ruta_mes_proper()
                 self.temps_sense_veure = 0
 
-        # Moure segons estat nou.
+    def _comprovar_derrota(self):
+        if self.temps_dins_con >= PASSOS_ATRAPAT:
+            self.resultat = DERROTA
+            self.missatge = MISSATGE_DERROTA
+            return True
+        return False
+
+    def _moure_guarda(self):
         if self.estat_guarda == ESTAT_PATRULLANT:
             if self.ruta_guarda:
                 objectiu = self.ruta_guarda[self.index_ruta_guarda]
@@ -289,10 +306,14 @@ class Joc:
         # 2. Obres i sortida
         self._recollir_obres()
         if self._comprovar_sortida():
-            self.temps_passos += 1
             return self.a_diccionari()
-        # 3-4-6. Actualitzar guarda (veu amb posició nova lladre i pos/dir actual guarda)
+        # 3-4. Visió, comptadors i transicions del guarda.
         self._actualitzar_guarda()
+        # 5. Comprovar la derrota.
+        if self._comprovar_derrota():
+            return self.a_diccionari()
+        # 6. Moure el guarda segons el seu estat nou.
+        self._moure_guarda()
         # 7. Temps
         self.temps_passos += 1
         return self.a_diccionari()
@@ -321,7 +342,9 @@ class Joc:
                 "obres_robades": self.obres_robades,
                 "total_obres": len(self.obres),
                 "temps_passos": self.temps_passos,
-                "temps_segons": self.temps_passos / 20,
+                "temps_segons": self.temps_passos / PASSOS_PER_SEGON,
+                "obres_text": f"Obres: {self.obres_robades}/{len(self.obres)}",
+                "temps_text": f"Temps: {self.temps_passos // PASSOS_PER_SEGON} s",
             },
             "resultat": self.resultat,
             "missatge": self.missatge,
