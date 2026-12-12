@@ -1,0 +1,28 @@
+El Lladre del Museu - Instruccions d'execució
+=============================================
+
+1. Obre la carpeta del projecte amb VS Code i tria "Reopen in Container".
+   La primera vegada s'instal·len Flask, pytest i pytest-flask (requirements.txt).
+
+2. A la terminal del contenidor, des de l'arrel del projecte, arrenca el servidor:
+
+       python3 src/app.py
+
+3. Obre aquesta URL al navegador:
+
+       http://127.0.0.1:5000
+
+   (També funciona http://localhost:5000. VS Code redirigeix el port 5000 del contenidor.)
+
+4. Controls: mou el lladre amb les fletxes del teclat.
+   Objectiu: roba les 3 obres (quadrats daurats) i arriba a la sortida (rectangle verd, a dalt a l'esquerra)
+   sense estar 4 s seguits dins el con de visió del guarda.
+   Per començar una partida nova, recarrega la pàgina.
+
+5. Per aturar el servidor, prem Ctrl+C a la terminal.
+
+Tests
+-----
+Executa tots els tests (escenaris GS-01..GS-19 i API) amb:
+
+    python3 -m pytest test
