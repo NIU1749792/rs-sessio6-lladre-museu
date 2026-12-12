@@ -12,7 +12,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (1.1 → 1.10).
 - [x] Tasca 1.5: Implementar el càlcul del camp de visió del guarda (distància i angle, sense tenir en compte les parets), i afegir els tests GS-08, GS-09, GS-10 i GS-11. (RF-07)
 - [x] Tasca 1.6: Implementar la màquina d'estats del guarda (Patrullant, Perseguint i Tornant) segons el diagrama de l'apartat 3.1 i l'ordre del pas de joc de l'apartat 1.3, i afegir els tests GS-07, GS-12, GS-13, GS-14, GS-15 i GS-16. (RF-06, RF-09, RF-10, RF-11)
 - [x] Tasca 1.7: Implementar la derrota (80 passos seguits dins el con, amb reinici del comptador) i el temps de partida del marcador, i afegir els tests GS-17, GS-18 i GS-19. (RF-12, RF-13, RF-14)
-- [ ] Tasca 1.8: Crear `src/app.py` amb `GET /`, `POST /api/reiniciar` i `POST /api/pas`, i `test/conftest.py` i `test/test_api.py` amb tests de pytest-flask per a les tres rutes. (RNF-02)
+- [x] Tasca 1.8: Crear `src/app.py` amb `GET /`, `POST /api/reiniciar` i `POST /api/pas`, i `test/conftest.py` i `test/test_api.py` amb tests de pytest-flask per a les tres rutes. (RNF-02)
 - [ ] Tasca 1.9: Crear `src/templates/index.html` i `src/static/joc.js`: captura de les fletxes, crida a `/api/pas` cada 50 ms, dibuix del mapa, les parets, la sortida, les obres, el lladre, el guarda amb el seu con de visió, el marcador i els missatges de final. (RF-08, RF-14, RNF-01, RNF-03)
 - [ ] Tasca 1.10: Executar `python3 -m pytest test`, verificar que passen tots els tests (GS-01..GS-19 i els de l'API) i comprovar que l'aplicació arrenca amb `python3 src/app.py`.
 
