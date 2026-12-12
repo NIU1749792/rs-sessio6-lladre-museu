@@ -32,4 +32,4 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (2.1 → 2.5).
 
 ### 2.C Validació
 - [x] Tasca 2.4: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-21 i els de l'API).
-- [ ] Tasca 2.5: Comprovar que l'aplicació arrenca amb `python3 src/app.py` i que `instruccions.txt` continua sent correcte; si cal, indicar quins canvis caldria fer-hi (sense modificar-lo).
+- [x] Tasca 2.5: Comprovar que l'aplicació arrenca amb `python3 src/app.py` i que `instruccions.txt` continua sent correcte; si cal, indicar quins canvis caldria fer-hi (sense modificar-lo).
