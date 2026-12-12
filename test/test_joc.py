@@ -123,7 +123,7 @@ def test_gs10_lladre_fora_angle_visio():
     assert joc._guarda_veu_lladre() is False
 
 
-def test_gs11_parets_no_tapen_visio_increment1():
+def test_gs11_paret_tapa_la_visio():
     joc = Joc(
         {
             "posicio_guarda": (500, 400),
@@ -133,7 +133,37 @@ def test_gs11_parets_no_tapen_visio_increment1():
         }
     )
 
+    assert joc._guarda_veu_lladre() is False
+
+
+def test_gs20_paret_que_no_talla_la_visio_no_tapa_res():
+    joc = Joc(
+        {
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "parets": [(530, 340, 10, 40)],
+            "lladre": (580, 400),
+        }
+    )
+
     assert joc._guarda_veu_lladre() is True
+
+
+def test_gs21_lladre_amagat_darrere_paret_no_es_perseguit():
+    joc = Joc(
+        {
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Patrullant",
+            "parets": [(530, 380, 10, 40)],
+            "lladre": (580, 400),
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.estat_guarda == "Patrullant"
+    assert joc.temps_dins_con == 0
 
 
 def test_gs07_guarda_patrulla_la_seva_ruta():
