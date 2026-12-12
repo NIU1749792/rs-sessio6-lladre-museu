@@ -134,3 +134,115 @@ def test_gs11_parets_no_tapen_visio_increment1():
     )
 
     assert joc._guarda_veu_lladre() is True
+
+
+def test_gs07_guarda_patrulla_la_seva_ruta():
+    joc = Joc(
+        {
+            "lladre": (0, 0),
+            "posicio_guarda": (500, 100),
+            "ruta_guarda": [(500, 100), (600, 100)],
+            "index_ruta_guarda": 1,
+            "estat_guarda": "Patrullant",
+            "direccio_guarda": (1, 0),
+            "parets": [],
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.posicio_guarda == (502, 100)
+
+
+def test_gs12_guarda_comenca_a_perseguir():
+    joc = Joc(
+        {
+            "lladre": (580, 400),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Patrullant",
+            "ruta_guarda": [(500, 400), (600, 400)],
+            "parets": [],
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.estat_guarda == "Perseguint"
+    assert joc.posicio_guarda == (502, 400)
+
+
+def test_gs13_guarda_perd_el_lladre_despres_de_2_s():
+    joc = Joc(
+        {
+            "lladre": (900, 700),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Perseguint",
+            "ruta_guarda": [(300, 250), (800, 250)],
+            "ultima_posicio_lladre": (900, 700),
+            "temps_sense_veure": 0,
+            "parets": [],
+        }
+    )
+
+    for _ in range(40):
+        joc.pas([])
+
+    assert joc.estat_guarda == "Tornant"
+
+
+def test_gs14_guarda_encara_no_perd_el_lladre():
+    joc = Joc(
+        {
+            "lladre": (900, 700),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Perseguint",
+            "ruta_guarda": [(300, 250), (800, 250)],
+            "ultima_posicio_lladre": (900, 700),
+            "temps_sense_veure": 0,
+            "parets": [],
+        }
+    )
+
+    for _ in range(30):
+        joc.pas([])
+
+    assert joc.estat_guarda == "Perseguint"
+
+
+def test_gs15_guarda_torna_a_patrullar():
+    joc = Joc(
+        {
+            "lladre": (900, 700),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (0, -1),
+            "estat_guarda": "Tornant",
+            "ruta_guarda": [(500, 398), (800, 250)],
+            "objectiu_tornada": (500, 398),
+            "parets": [],
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.estat_guarda == "Patrullant"
+
+
+def test_gs16_guarda_torna_a_veure_lladre_mentre_torna():
+    joc = Joc(
+        {
+            "lladre": (580, 400),
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "estat_guarda": "Tornant",
+            "ruta_guarda": [(300, 250), (800, 250)],
+            "objectiu_tornada": (300, 250),
+            "parets": [],
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.estat_guarda == "Perseguint"

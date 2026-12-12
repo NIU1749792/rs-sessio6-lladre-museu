@@ -5,6 +5,9 @@ import math
 try:
     from nivell import (
         EN_CURS,
+        ESTAT_PATRULLANT,
+        ESTAT_PERSEGUINT,
+        ESTAT_TORNANT,
         MAPA_ALCADA,
         MAPA_AMPLADA,
         MIDA_OBRA,
@@ -12,13 +15,18 @@ try:
         MIG_ANGLE_VISIO,
         MISSATGE_VICTORIA,
         NIVELL,
+        PASSOS_PERDRE,
         RADI_VISIO,
+        VELOCITAT_GUARDA,
         VELOCITAT_LLADRE,
         VICTORIA,
     )
 except ModuleNotFoundError:
     from src.nivell import (
         EN_CURS,
+        ESTAT_PATRULLANT,
+        ESTAT_PERSEGUINT,
+        ESTAT_TORNANT,
         MAPA_ALCADA,
         MAPA_AMPLADA,
         MIDA_OBRA,
@@ -26,7 +34,9 @@ except ModuleNotFoundError:
         MIG_ANGLE_VISIO,
         MISSATGE_VICTORIA,
         NIVELL,
+        PASSOS_PERDRE,
         RADI_VISIO,
+        VELOCITAT_GUARDA,
         VELOCITAT_LLADRE,
         VICTORIA,
     )
@@ -70,9 +80,15 @@ class Joc:
 
         self.posicio_guarda = tuple(config.get("posicio_guarda", (0, 0)))
         self.ruta_guarda = [tuple(punt) for punt in config.get("ruta_guarda", [])]
-        self.estat_guarda = config.get("estat_guarda", "Patrullant")
-        direccio = config.get("direccio_guarda", self.posicio_guarda)
+        self.estat_guarda = config.get("estat_guarda", ESTAT_PATRULLANT)
+        direccio = config.get("direccio_guarda", (1, 0))
         self.direccio_guarda = tuple(direccio)
+        self.index_ruta_guarda = config.get("index_ruta_guarda", self._index_ruta_inicial())
+        self.ultima_posicio_lladre = tuple(config.get("ultima_posicio_lladre", self.lladre))
+        self.temps_dins_con = int(config.get("temps_dins_con", 0))
+        self.temps_sense_veure = int(config.get("temps_sense_veure", 0))
+        if "objectiu_tornada" in config:
+            self.objectiu_tornada = tuple(config["objectiu_tornada"])
 
         self.obres_robades = 0
         self.temps_passos = 0
@@ -148,6 +164,28 @@ class Joc:
             return True
         return False
 
+    def _distancia(self, a, b):
+        return math.hypot(b[0] - a[0], b[1] - a[1])
+
+    def _normalitza_direccio(self, dx, dy):
+        magnitud = math.hypot(dx, dy)
+        if magnitud == 0:
+            return self.direccio_guarda
+        return (dx / magnitud, dy / magnitud)
+
+    def _index_ruta_inicial(self):
+        if not self.ruta_guarda:
+            return 0
+        for i, punt in enumerate(self.ruta_guarda):
+            if self._distancia(self.posicio_guarda, punt) <= 2:
+                return (i + 1) % len(self.ruta_guarda)
+        return 0
+
+    def _punt_ruta_mes_proper(self):
+        if not self.ruta_guarda:
+            return self.posicio_guarda
+        return min(self.ruta_guarda, key=lambda p: self._distancia(self.posicio_guarda, p))
+
     def _guarda_veu_lladre(self):
         """Retorna True si el lladre és dins el camp de visió (RF-07)."""
         gx, gy = self.posicio_guarda
@@ -170,6 +208,75 @@ class Joc:
         angle = math.degrees(math.acos(cos_angle))
         return angle <= MIG_ANGLE_VISIO
 
+    def _moure_cap_a_punt(self, punt, velocitat):
+        gx, gy = self.posicio_guarda
+        px, py = punt
+        dx = px - gx
+        dy = py - gy
+        distancia = math.hypot(dx, dy)
+        if distancia == 0:
+            return
+        pas = min(velocitat, distancia)
+        nova = (gx + dx / distancia * pas, gy + dy / distancia * pas)
+        # El guarda no travessa parets: prova eixos per separat (com el lladre).
+        if self._posicio_valida_personatge(nova):
+            self.posicio_guarda = nova
+        else:
+            nx, ny = gx, gy
+            nova_x = (gx + dx / distancia * pas, gy)
+            if self._posicio_valida_personatge(nova_x):
+                nx = nova_x[0]
+            nova_y = (nx, gy + dy / distancia * pas)
+            if self._posicio_valida_personatge(nova_y):
+                ny = nova_y[1]
+            self.posicio_guarda = (nx, ny)
+        self.direccio_guarda = self._normalitza_direccio(dx, dy)
+
+    def _posicio_valida_personatge(self, centre):
+        return self._dins_mapa(centre) and not self._xoca_paret(centre)
+
+    def _actualitzar_guarda(self):
+        veu = self._guarda_veu_lladre()
+        if veu:
+            self.ultima_posicio_lladre = tuple(self.lladre)
+            self.temps_sense_veure = 0
+        else:
+            if self.estat_guarda == ESTAT_PERSEGUINT:
+                self.temps_sense_veure += 1
+
+        if self.estat_guarda == ESTAT_PATRULLANT:
+            if veu:
+                self.estat_guarda = ESTAT_PERSEGUINT
+        elif self.estat_guarda == ESTAT_TORNANT:
+            if veu:
+                self.estat_guarda = ESTAT_PERSEGUINT
+        elif self.estat_guarda == ESTAT_PERSEGUINT:
+            if self.temps_sense_veure >= PASSOS_PERDRE:
+                self.estat_guarda = ESTAT_TORNANT
+                self.objectiu_tornada = self._punt_ruta_mes_proper()
+                self.temps_sense_veure = 0
+
+        # Moure segons estat nou.
+        if self.estat_guarda == ESTAT_PATRULLANT:
+            if self.ruta_guarda:
+                objectiu = self.ruta_guarda[self.index_ruta_guarda]
+                self._moure_cap_a_punt(objectiu, VELOCITAT_GUARDA)
+                if self._distancia(self.posicio_guarda, objectiu) <= 2:
+                    self.posicio_guarda = tuple(objectiu)
+                    self.index_ruta_guarda = (self.index_ruta_guarda + 1) % len(self.ruta_guarda)
+        elif self.estat_guarda == ESTAT_PERSEGUINT:
+            self._moure_cap_a_punt(self.ultima_posicio_lladre, VELOCITAT_GUARDA)
+        elif self.estat_guarda == ESTAT_TORNANT:
+            objectiu = getattr(self, "objectiu_tornada", self._punt_ruta_mes_proper())
+            self._moure_cap_a_punt(objectiu, VELOCITAT_GUARDA)
+            if self._distancia(self.posicio_guarda, objectiu) <= 2:
+                self.posicio_guarda = tuple(objectiu)
+                self.estat_guarda = ESTAT_PATRULLANT
+                # Reprendre ruta cap al punt següent d'aquest punt de la ruta.
+                if objectiu in self.ruta_guarda:
+                    idx = self.ruta_guarda.index(objectiu)
+                    self.index_ruta_guarda = (idx + 1) % len(self.ruta_guarda)
+
     def pas(self, tecles=None):
         """Executa un pas de joc (0,05 s)."""
         if tecles is None:
@@ -177,11 +284,16 @@ class Joc:
         if self.resultat != EN_CURS:
             return self.a_diccionari()
 
+        # 1. Moure el lladre
         self._moure_lladre(tecles)
+        # 2. Obres i sortida
         self._recollir_obres()
         if self._comprovar_sortida():
             self.temps_passos += 1
             return self.a_diccionari()
+        # 3-4-6. Actualitzar guarda (veu amb posició nova lladre i pos/dir actual guarda)
+        self._actualitzar_guarda()
+        # 7. Temps
         self.temps_passos += 1
         return self.a_diccionari()
 
