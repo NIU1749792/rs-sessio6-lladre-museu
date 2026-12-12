@@ -31,5 +31,5 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (2.1 → 2.5).
 - [x] Tasca 2.3b: A `src/app.py`, a cada `POST /api/pas`, executar el nombre de passos que toquen segons el temps real transcorregut des de `/api/reiniciar` (20 passos per segon; com a mínim 1 i com a màxim 10 per petició), fent servir `time.monotonic()`. Afegir a `test/test_api.py` un test que, simulant el temps amb `monkeypatch`, comprovi que si han passat 0,2 s des de l'últim pas s'executen 4 passos. La lògica de `src/joc.py` no canvia. (RNF-01 [v2.0])
 
 ### 2.C Validació
-- [ ] Tasca 2.4: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-21 i els de l'API).
+- [x] Tasca 2.4: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-21 i els de l'API).
 - [ ] Tasca 2.5: Comprovar que l'aplicació arrenca amb `python3 src/app.py` i que `instruccions.txt` continua sent correcte; si cal, indicar quins canvis caldria fer-hi (sense modificar-lo).
