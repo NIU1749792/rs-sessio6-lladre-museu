@@ -30,6 +30,7 @@
 ## Convencions de Test
 - Cada escenari Gherkin (GS-xx) de `SPECIFICATIONS.md` ha de tenir com a mínim un test amb el seu identificador al nom (ex. `test_gs01_moviment_lladre`).
 - Els tests de la lògica criden directament `src/joc.py`, sense Flask ni navegador (RNF-04).
+- La interpolació del navegador (RNF-06) només afecta el dibuix: no pot canviar l'estat del joc ni la freqüència de peticions a `/api/pas`.
 - Els tests de l'API fan servir pytest-flask, amb la fixture `app` definida a `test/conftest.py`.
 
 ## Regles de Gestió de Tasques (`TASKS.md`)
@@ -45,6 +46,6 @@
 - Només pots crear o modificar fitxers a `src/` i `test/`, i l'estat de les tasques a `TASKS.md`.
 - Mai modifiquis `AGENTS.md`, `SPECIFICATIONS.md`, `.devcontainer/` ni `requirements.txt`.
 - Mai executis comandes `git` (els commits els fa el desenvolupador).
-- No implementis funcionalitats de l'Increment 2 (parets que tapen la visió, més guardes, rànquing) fins que no apareguin a `TASKS.md`.
-- No trenquis els escenaris GS anteriors: tots els tests existents han de continuar passant.
+- No implementis funcionalitats que no apareguin a `TASKS.md` (per exemple, més guardes o un rànquing).
+- No trenquis els escenaris GS anteriors: tots els tests existents han de continuar passant. L'única excepció són els escenaris marcats **[v2.0]** que substitueixen una versió anterior (com el GS-11): en aquest cas, adapta el test a la versió nova.
 - Si una especificació és ambigua, pregunta abans d'implementar.

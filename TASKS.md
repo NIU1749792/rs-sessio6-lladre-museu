@@ -16,8 +16,17 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (1.1 → 1.10).
 - [x] Tasca 1.9: Crear `src/templates/index.html` i `src/static/joc.js`: captura de les fletxes, crida a `/api/pas` cada 50 ms, dibuix del mapa, les parets, la sortida, les obres, el lladre, el guarda amb el seu con de visió, el marcador i els missatges de final. (RF-08, RF-14, RNF-01, RNF-03)
 - [x] Tasca 1.10: Executar `python3 -m pytest test`, verificar que passen tots els tests (GS-01..GS-19 i els de l'API) i comprovar que l'aplicació arrenca amb `python3 src/app.py`.
 
-## Increment 2: Funcionalitats avançades (v2.0)
-Objectiu: Les parets tapen la visió del guarda, hi ha més guardes i un rànquing de puntuacions.
+## Increment 2: Parets que tapen la visió i moviment fluid (v2.0)
+Objectiu: Que el lladre es pugui amagar darrere les parets i que el joc es vegi fluid al navegador.
+Dependències: les tasques s'han d'executar en l'ordre indicat (2.1 → 2.5).
 
-### Tasques d'Execució:
-- Es definiran quan l'Increment 1 estigui acabat i s'hagi actualitzat `SPECIFICATIONS.md` a la v2.0.
+### 2.A Parets que tapen la visió
+- [ ] Tasca 2.1: Afegir a `src/joc.py` una funció que comprovi si el segment entre el centre del guarda i el centre del lladre toca o travessa algun rectangle de paret, fer-la servir dins del càlcul de visió i posar `PARETS_TAPEN_VISIO = True` a `src/nivell.py`. (RF-07 [v2.0])
+- [ ] Tasca 2.2: Adaptar el test GS-11 a la versió [v2.0] (la paret tapa la visió), afegir els tests GS-20 i GS-21 a `test/test_joc.py` i verificar que passen tots els tests.
+
+### 2.B Moviment fluid
+- [ ] Tasca 2.3: Modificar `src/static/joc.js` perquè dibuixi amb `requestAnimationFrame` i interpoli linealment les posicions del lladre i del guarda entre els dos últims estats rebuts de `/api/pas`, sense canviar el bucle de peticions ni calcular cap regla del joc. (RNF-06)
+
+### 2.C Validació
+- [ ] Tasca 2.4: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-21 i els de l'API).
+- [ ] Tasca 2.5: Comprovar que l'aplicació arrenca amb `python3 src/app.py` i que `instruccions.txt` continua sent correcte; si cal, indicar quins canvis caldria fer-hi (sense modificar-lo).
