@@ -1,6 +1,7 @@
 """Servidor Flask del joc El Lladre del Museu."""
 
 from flask import Flask, jsonify, render_template, request
+from werkzeug.serving import WSGIRequestHandler
 
 try:
     from joc import Joc
@@ -35,4 +36,5 @@ def crear_app():
 app = crear_app()
 
 if __name__ == "__main__":
+    WSGIRequestHandler.protocol_version = "HTTP/1.1"
     app.run(host="0.0.0.0", port=5000)

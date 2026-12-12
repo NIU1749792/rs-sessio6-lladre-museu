@@ -57,7 +57,7 @@ Definicions que fan servir els requisits:
 ### 1.3 Arquitectura i API
 
 - El navegador fa una petició `POST /api/pas` cada 50 ms amb les fletxes premudes en aquell moment, per exemple `{"tecles": ["ArrowRight"]}`. Si hi ha una fletxa horitzontal i una de vertical alhora, el lladre es mou en totes dues direccions.
-- Flask executa 1 pas de joc per cada petició i retorna l'estat complet del joc en JSON: el lladre, el guarda (posició, direcció i estat), les obres, les parets, la sortida, el marcador i el resultat (`en_curs`, `victoria` o `derrota`).
+- **[v2.0]** Per cada petició, Flask executa els passos de joc que toquen segons el **temps real** transcorregut des de l'inici de la partida: com a mínim 1 i com a màxim 10 per petició. Així el joc va a 20 passos per segon encara que les peticions arribin amb retard (a la v1.0 s'executava sempre 1 pas per petició). Després retorna l'estat complet del joc en JSON: el lladre, el guarda (posició, direcció i estat), les obres, les parets, la sortida, el marcador i el resultat (`en_curs`, `victoria` o `derrota`).
 - `POST /api/reiniciar` crea una partida nova. El navegador el crida en carregar la pàgina.
 - `GET /` retorna la pàgina del joc amb el Canvas de 1000 × 800 px.
 - Quan la partida ha acabat, `POST /api/pas` retorna l'estat sense canviar-lo.
@@ -171,7 +171,7 @@ Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / 
 
 | ID | Requisit | Tipus |
 | --- | --- | --- |
-| RNF-01 | El sistema ha de calcular 20 passos de joc per segon. | Rendiment |
+| RNF-01 [v2.0] | El sistema ha de calcular 20 passos de joc per segon de temps real, encara que les peticions del navegador arribin amb retard. | Rendiment |
 | RNF-02 | El sistema ha d'executar tota la lògica del joc (moviment, col·lisions, guarda, victòria i derrota) al servidor Flask, en Python. | Arquitectura |
 | RNF-03 | El navegador només ha d'enviar a Flask les tecles premudes i dibuixar al Canvas l'estat del joc que rep. | Arquitectura |
 | RNF-04 | El sistema ha de permetre provar la lògica del joc amb pytest sense obrir el navegador. | Provabilitat |
