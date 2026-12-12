@@ -34,6 +34,16 @@ async function pas() {
   dibuixar();
 }
 
+async function bucle() {
+  const inici = Date.now();
+  try {
+    await pas();
+  } finally {
+    const espera = Math.max(0, 50 - (Date.now() - inici));
+    setTimeout(bucle, espera);
+  }
+}
+
 function dibuixarRectangleCentre(x, y, mida, color) {
   ctx.fillStyle = color;
   ctx.fillRect(x - mida / 2, y - mida / 2, mida, mida);
@@ -106,7 +116,7 @@ function dibuixar() {
 
 async function iniciar() {
   await reiniciar();
-  setInterval(pas, 50);
+  bucle();
 }
 
 iniciar();
