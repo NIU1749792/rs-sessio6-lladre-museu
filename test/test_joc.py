@@ -85,3 +85,52 @@ def test_gs06_arribar_a_sortida_sense_totes_les_obres():
 
     assert joc.resultat == "en_curs"
     assert joc.obres_robades == 2
+
+
+def test_gs08_guarda_veu_lladre():
+    joc = Joc(
+        {
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "lladre": (580, 400),
+        }
+    )
+
+    assert joc._guarda_veu_lladre() is True
+
+
+def test_gs09_lladre_massa_lluny():
+    joc = Joc(
+        {
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "lladre": (620, 400),
+        }
+    )
+
+    assert joc._guarda_veu_lladre() is False
+
+
+def test_gs10_lladre_fora_angle_visio():
+    joc = Joc(
+        {
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "lladre": (500, 480),
+        }
+    )
+
+    assert joc._guarda_veu_lladre() is False
+
+
+def test_gs11_parets_no_tapen_visio_increment1():
+    joc = Joc(
+        {
+            "posicio_guarda": (500, 400),
+            "direccio_guarda": (1, 0),
+            "parets": [(530, 380, 10, 40)],
+            "lladre": (580, 400),
+        }
+    )
+
+    assert joc._guarda_veu_lladre() is True

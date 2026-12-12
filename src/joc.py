@@ -1,5 +1,7 @@
 """Lògica del joc El Lladre del Museu (Increment 1)."""
 
+import math
+
 try:
     from nivell import (
         EN_CURS,
@@ -7,8 +9,10 @@ try:
         MAPA_AMPLADA,
         MIDA_OBRA,
         MIDA_PERSONATGE,
+        MIG_ANGLE_VISIO,
         MISSATGE_VICTORIA,
         NIVELL,
+        RADI_VISIO,
         VELOCITAT_LLADRE,
         VICTORIA,
     )
@@ -19,8 +23,10 @@ except ModuleNotFoundError:
         MAPA_AMPLADA,
         MIDA_OBRA,
         MIDA_PERSONATGE,
+        MIG_ANGLE_VISIO,
         MISSATGE_VICTORIA,
         NIVELL,
+        RADI_VISIO,
         VELOCITAT_LLADRE,
         VICTORIA,
     )
@@ -141,6 +147,28 @@ class Joc:
             self.missatge = MISSATGE_VICTORIA
             return True
         return False
+
+    def _guarda_veu_lladre(self):
+        """Retorna True si el lladre és dins el camp de visió (RF-07)."""
+        gx, gy = self.posicio_guarda
+        lx, ly = self.lladre
+        dx = lx - gx
+        dy = ly - gy
+        distancia = math.hypot(dx, dy)
+        if distancia > RADI_VISIO:
+            return False
+        if distancia == 0:
+            return True
+
+        dir_x, dir_y = self.direccio_guarda
+        magnitud_dir = math.hypot(dir_x, dir_y)
+        if magnitud_dir == 0:
+            return False
+
+        cos_angle = (dir_x * dx + dir_y * dy) / (magnitud_dir * distancia)
+        cos_angle = max(-1.0, min(1.0, cos_angle))
+        angle = math.degrees(math.acos(cos_angle))
+        return angle <= MIG_ANGLE_VISIO
 
     def pas(self, tecles=None):
         """Executa un pas de joc (0,05 s)."""
