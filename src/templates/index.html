@@ -2,10 +2,32 @@
 <html lang="ca">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>El Lladre del Museu</title>
+    <style>
+      body {
+        margin: 0;
+        background: #1f1f1f;
+        color: #f2f2f2;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+      }
+      .contenidor {
+        width: 1000px;
+      }
+      canvas {
+        display: block;
+        background: #efe7d2;
+        border: 2px solid #444;
+      }
+    </style>
   </head>
   <body>
-    <canvas id="joc" width="1000" height="800"></canvas>
+    <div class="contenidor">
+      <canvas id="joc" width="1000" height="800"></canvas>
+    </div>
     <script src="/static/joc.js"></script>
   </body>
 </html>
