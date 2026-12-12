@@ -24,8 +24,8 @@ RADI_VISIO = 100
 ANGLE_VISIO = 90
 MIG_ANGLE_VISIO = ANGLE_VISIO / 2
 
-# Les parets no tapen la visió a l'Increment 1.
-PARETS_TAPEN_VISIO = False
+# A l'Increment 2 les parets tapen la visió del guarda.
+PARETS_TAPEN_VISIO = True
 
 # 4 s seguits dins el con = 80 passos.
 PASSOS_ATRAPAT = 4 * PASSOS_PER_SEGON

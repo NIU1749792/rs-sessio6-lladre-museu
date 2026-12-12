@@ -21,7 +21,7 @@ Objectiu: Que el lladre es pugui amagar darrere les parets i que el joc es vegi 
 Dependències: les tasques s'han d'executar en l'ordre indicat (2.1 → 2.5).
 
 ### 2.A Parets que tapen la visió
-- [ ] Tasca 2.1: Afegir a `src/joc.py` una funció que comprovi si el segment entre el centre del guarda i el centre del lladre toca o travessa algun rectangle de paret, fer-la servir dins del càlcul de visió i posar `PARETS_TAPEN_VISIO = True` a `src/nivell.py`. (RF-07 [v2.0])
+- [x] Tasca 2.1: Afegir a `src/joc.py` una funció que comprovi si el segment entre el centre del guarda i el centre del lladre toca o travessa algun rectangle de paret, fer-la servir dins del càlcul de visió i posar `PARETS_TAPEN_VISIO = True` a `src/nivell.py`. (RF-07 [v2.0])
 - [ ] Tasca 2.2: Adaptar el test GS-11 a la versió [v2.0] (la paret tapa la visió), afegir els tests GS-20 i GS-21 a `test/test_joc.py` i verificar que passen tots els tests.
 
 ### 2.B Moviment fluid

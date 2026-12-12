@@ -17,6 +17,7 @@ try:
         MISSATGE_DERROTA,
         MISSATGE_VICTORIA,
         NIVELL,
+        PARETS_TAPEN_VISIO,
         PASSOS_ATRAPAT,
         PASSOS_PER_SEGON,
         PASSOS_PERDRE,
@@ -40,6 +41,7 @@ except ModuleNotFoundError:
         MISSATGE_DERROTA,
         MISSATGE_VICTORIA,
         NIVELL,
+        PARETS_TAPEN_VISIO,
         PASSOS_ATRAPAT,
         PASSOS_PER_SEGON,
         PASSOS_PERDRE,
@@ -62,6 +64,47 @@ def _quadrat_centre(centre, mida):
     cx, cy = centre
     meitat = mida / 2
     return (cx - meitat, cy - meitat, mida, mida)
+
+
+def _segment_toca_rectangle(inici, fi, rectangle):
+    """Retorna True si el segment inici-fi toca o travessa el rectangle."""
+    x_min, y_min, amplada, alcada = rectangle
+    x_max = x_min + amplada
+    y_max = y_min + alcada
+    x1, y1 = inici
+    x2, y2 = fi
+    dx = x2 - x1
+    dy = y2 - y1
+
+    u1 = 0.0
+    u2 = 1.0
+    for p, q in (
+        (-dx, x1 - x_min),
+        (dx, x_max - x1),
+        (-dy, y1 - y_min),
+        (dy, y_max - y1),
+    ):
+        if p == 0:
+            if q < 0:
+                return False
+            continue
+        r = q / p
+        if p < 0:
+            if r > u2:
+                return False
+            if r > u1:
+                u1 = r
+        else:
+            if r < u1:
+                return False
+            if r < u2:
+                u2 = r
+    return True
+
+
+def _segment_toca_parets(inici, fi, parets):
+    """Retorna True si alguna paret talla el segment de visió."""
+    return any(_segment_toca_rectangle(inici, fi, paret) for paret in parets)
 
 
 class Joc:
@@ -214,7 +257,13 @@ class Joc:
         cos_angle = (dir_x * dx + dir_y * dy) / (magnitud_dir * distancia)
         cos_angle = max(-1.0, min(1.0, cos_angle))
         angle = math.degrees(math.acos(cos_angle))
-        return angle <= MIG_ANGLE_VISIO
+        if angle > MIG_ANGLE_VISIO:
+            return False
+        if PARETS_TAPEN_VISIO and _segment_toca_parets(
+            self.posicio_guarda, self.lladre, self.parets
+        ):
+            return False
+        return True
 
     def _moure_cap_a_punt(self, punt, velocitat):
         gx, gy = self.posicio_guarda
