@@ -25,7 +25,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (2.1 → 2.5).
 - [x] Tasca 2.2: Adaptar el test GS-11 a la versió [v2.0] (la paret tapa la visió), afegir els tests GS-20 i GS-21 a `test/test_joc.py` i verificar que passen tots els tests.
 
 ### 2.B Moviment fluid
-- [ ] Tasca 2.3: Modificar `src/static/joc.js` perquè dibuixi amb `requestAnimationFrame` i interpoli linealment les posicions del lladre i del guarda entre els dos últims estats rebuts de `/api/pas`, sense canviar el bucle de peticions ni calcular cap regla del joc. (RNF-06)
+- [x] Tasca 2.3: Modificar `src/static/joc.js` perquè dibuixi amb `requestAnimationFrame` i interpoli linealment les posicions del lladre i del guarda entre els dos últims estats rebuts de `/api/pas`, sense canviar el bucle de peticions ni calcular cap regla del joc. (RNF-06)
 
 ### 2.C Validació
 - [ ] Tasca 2.4: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-21 i els de l'API).

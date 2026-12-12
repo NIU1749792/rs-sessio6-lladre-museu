@@ -3,6 +3,9 @@ const ctx = canvas.getContext("2d");
 const teclesPremudes = new Set();
 const teclesFletxa = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 let estat = null;
+let estatAnterior = null;
+let momentEstatAnterior = 0;
+let momentEstat = 0;
 
 window.addEventListener("keydown", (event) => {
   if (teclesFletxa.includes(event.key)) {
@@ -21,7 +24,9 @@ window.addEventListener("keyup", (event) => {
 async function reiniciar() {
   const resposta = await fetch("/api/reiniciar", { method: "POST" });
   estat = await resposta.json();
-  dibuixar();
+  estatAnterior = null;
+  momentEstatAnterior = 0;
+  momentEstat = performance.now();
 }
 
 async function pas() {
@@ -30,8 +35,11 @@ async function pas() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ tecles: Array.from(teclesPremudes) }),
   });
-  estat = await resposta.json();
-  dibuixar();
+  const nouEstat = await resposta.json();
+  estatAnterior = estat;
+  momentEstatAnterior = momentEstat;
+  estat = nouEstat;
+  momentEstat = performance.now();
 }
 
 async function bucle() {
@@ -42,6 +50,36 @@ async function bucle() {
     const espera = Math.max(0, 50 - (Date.now() - inici));
     setTimeout(bucle, espera);
   }
+}
+
+function factorInterpolacio() {
+  if (!estat || !estatAnterior) {
+    return 1;
+  }
+  const durada = momentEstat - momentEstatAnterior;
+  if (durada <= 0) {
+    return 1;
+  }
+  const factor = (performance.now() - momentEstat) / durada;
+  return Math.min(1, Math.max(0, factor));
+}
+
+function interpolar(posicioAnterior, posicioActual, factor) {
+  return {
+    x: posicioAnterior.x + (posicioActual.x - posicioAnterior.x) * factor,
+    y: posicioAnterior.y + (posicioActual.y - posicioAnterior.y) * factor,
+  };
+}
+
+function posicionsInterpolades() {
+  const factor = factorInterpolacio();
+  const lladre = estatAnterior
+    ? interpolar(estatAnterior.lladre, estat.lladre, factor)
+    : { x: estat.lladre.x, y: estat.lladre.y };
+  const guarda = estatAnterior
+    ? interpolar(estatAnterior.guarda, estat.guarda, factor)
+    : { x: estat.guarda.x, y: estat.guarda.y };
+  return { lladre, guarda };
 }
 
 function dibuixarRectangleCentre(x, y, mida, color) {
@@ -69,6 +107,8 @@ function dibuixar() {
     return;
   }
 
+  const { lladre, guarda } = posicionsInterpolades();
+
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#efe7d2";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -94,9 +134,13 @@ function dibuixar() {
     }
   }
 
-  dibuixarConVisio(estat.guarda);
-  dibuixarRectangleCentre(estat.guarda.x, estat.guarda.y, 20, "#c0392b");
-  dibuixarRectangleCentre(estat.lladre.x, estat.lladre.y, 20, "#2c3e50");
+  dibuixarConVisio({
+    x: guarda.x,
+    y: guarda.y,
+    direccio: estat.guarda.direccio,
+  });
+  dibuixarRectangleCentre(guarda.x, guarda.y, 20, "#c0392b");
+  dibuixarRectangleCentre(lladre.x, lladre.y, 20, "#2c3e50");
 
   ctx.fillStyle = "#1a1a1a";
   ctx.font = "20px Arial";
@@ -114,9 +158,15 @@ function dibuixar() {
   }
 }
 
+function bucleDibuix() {
+  dibuixar();
+  requestAnimationFrame(bucleDibuix);
+}
+
 async function iniciar() {
   await reiniciar();
   bucle();
+  requestAnimationFrame(bucleDibuix);
 }
 
 iniciar();
