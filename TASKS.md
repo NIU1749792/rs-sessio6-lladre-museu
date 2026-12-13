@@ -60,7 +60,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (4.1 → 4.5).
 - [x] Tasca 4.2: Crear `test/test_nivell.py` amb els tests GS-30, GS-31 i GS-32 sobre el nivell per defecte i verificar que passen tots els tests. (RF-21, RF-06)
 
 ### 4.B Aspecte
-- [ ] Tasca 4.3: Modificar `src/static/joc.js` perquè dibuixi el terra amb rajoles, les parets color pedra, la sortida com a porta verda amb el text "SORTIDA", les obres com a quadres amb marc daurat, el lladre amb antifaç i sac i cada guarda amb uniforme blau, gorra i llanterna girat cap a la seva direcció, amb una funció de dibuix per a cada element, mantenint la interpolació i el con de visió. (RF-20, RNF-08)
+- [x] Tasca 4.3: Modificar `src/static/joc.js` perquè dibuixi el terra amb rajoles, les parets color pedra, la sortida com a porta verda amb el text "SORTIDA", les obres com a quadres amb marc daurat, el lladre amb antifaç i sac i cada guarda amb uniforme blau, gorra i llanterna girat cap a la seva direcció, amb una funció de dibuix per a cada element, mantenint la interpolació i el con de visió. (RF-20, RNF-08)
 - [ ] Tasca 4.4: Treure el marcador del Canvas i mostrar-lo al panell lateral de `src/templates/index.html`, a sobre del rànquing, amb els textos "Obres: X/3" i "Temps: N s". (RF-14 [v4.0])
 
 ### 4.C Validació

@@ -185,9 +185,207 @@ function posicionsInterpolades() {
   return { lladre, guardes };
 }
 
-function dibuixarRectangleCentre(x, y, mida, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x - mida / 2, y - mida / 2, mida, mida);
+function dibuixarRectangleRodonejat(x, y, amplada, alcada, radi) {
+  const r = Math.min(radi, amplada / 2, alcada / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + amplada - r, y);
+  ctx.quadraticCurveTo(x + amplada, y, x + amplada, y + r);
+  ctx.lineTo(x + amplada, y + alcada - r);
+  ctx.quadraticCurveTo(x + amplada, y + alcada, x + amplada - r, y + alcada);
+  ctx.lineTo(x + r, y + alcada);
+  ctx.quadraticCurveTo(x, y + alcada, x, y + alcada - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function dibuixarTerra() {
+  const mida = 50;
+  for (let y = 0; y < canvas.height; y += mida) {
+    for (let x = 0; x < canvas.width; x += mida) {
+      const clara = (x / mida + y / mida) % 2 === 0;
+      ctx.fillStyle = clara ? "#efe6d1" : "#e8dcc3";
+      ctx.fillRect(x, y, mida, mida);
+    }
+  }
+  ctx.strokeStyle = "rgba(125, 112, 88, 0.35)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= canvas.width; x += mida) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= canvas.height; y += mida) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+}
+
+function dibuixarParet(paret) {
+  const [x, y, amplada, alcada] = paret;
+  ctx.fillStyle = "#9c9284";
+  ctx.fillRect(x, y, amplada, alcada);
+  ctx.strokeStyle = "#4f473d";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, y + 1, amplada - 2, alcada - 2);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.lineWidth = 1;
+  if (amplada >= alcada) {
+    for (let offset = 20; offset < amplada; offset += 20) {
+      ctx.beginPath();
+      ctx.moveTo(x + offset, y + 3);
+      ctx.lineTo(x + offset, y + alcada - 3);
+      ctx.stroke();
+    }
+  } else {
+    for (let offset = 20; offset < alcada; offset += 20) {
+      ctx.beginPath();
+      ctx.moveTo(x + 3, y + offset);
+      ctx.lineTo(x + amplada - 3, y + offset);
+      ctx.stroke();
+    }
+  }
+}
+
+function dibuixarSortida(sortida) {
+  const [x, y, amplada, alcada] = sortida;
+  ctx.fillStyle = "#3f8f4f";
+  ctx.fillRect(x, y, amplada, alcada);
+  ctx.strokeStyle = "#1f4f2c";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x + 1.5, y + 1.5, amplada - 3, alcada - 3);
+  ctx.strokeStyle = "#246238";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 9, y + 9, amplada - 18, alcada - 18);
+  ctx.fillStyle = "#f5c542";
+  ctx.beginPath();
+  ctx.arc(x + amplada - 13, y + alcada / 2, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.fillStyle = "#1f4f2c";
+  ctx.font = "bold 12px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("SORTIDA", x + amplada / 2, y - 5);
+  ctx.restore();
+}
+
+function dibuixarObra(obra) {
+  const x = obra.x;
+  const y = obra.y;
+  ctx.fillStyle = "#c9a227";
+  ctx.fillRect(x - 14, y - 14, 28, 28);
+  ctx.strokeStyle = "#7a5a12";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - 13, y - 13, 26, 26);
+  ctx.fillStyle = "#8fc6d9";
+  ctx.fillRect(x - 9, y - 9, 18, 9);
+  ctx.fillStyle = "#5f8f4e";
+  ctx.fillRect(x - 9, y, 18, 9);
+  ctx.fillStyle = "#365f37";
+  ctx.beginPath();
+  ctx.moveTo(x - 9, y);
+  ctx.lineTo(x - 3, y - 5);
+  ctx.lineTo(x + 3, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#f2d36b";
+  ctx.beginPath();
+  ctx.arc(x + 4, y - 5, 2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function dibuixarLladre(lladre) {
+  const x = lladre.x;
+  const y = lladre.y;
+  ctx.fillStyle = "#8a5a2b";
+  ctx.beginPath();
+  ctx.ellipse(x + 8, y + 6, 6, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#573716";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + 6, y + 1);
+  ctx.lineTo(x + 8, y + 3);
+  ctx.stroke();
+  ctx.fillStyle = "#1f2937";
+  ctx.beginPath();
+  ctx.arc(x, y - 6, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#111827";
+  dibuixarRectangleRodonejat(x - 7, y - 3, 14, 16, 5);
+  ctx.fill();
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(x - 6.5, y - 9, 13, 4.5);
+  ctx.fillStyle = "#e5e7eb";
+  ctx.beginPath();
+  ctx.arc(x - 3, y - 6.7, 1.4, 0, Math.PI * 2);
+  ctx.arc(x + 3, y - 6.7, 1.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(x - 5, y + 11, 4, 3);
+  ctx.fillRect(x + 1, y + 11, 4, 3);
+}
+
+function dibuixarGuarda(guarda) {
+  const direccio = guarda.direccio || [1, 0];
+  const angle = Math.atan2(direccio[1], direccio[0]);
+  ctx.save();
+  ctx.translate(guarda.x, guarda.y);
+  ctx.rotate(angle);
+  ctx.fillStyle = "rgba(255, 220, 80, 0.25)";
+  ctx.beginPath();
+  ctx.arc(9, 4, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#2e5f9e";
+  ctx.beginPath();
+  ctx.ellipse(-1, 0, 8, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#17395f";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.strokeStyle = "#1d4a7a";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(5, -5);
+  ctx.lineTo(8, -5);
+  ctx.moveTo(5, 5);
+  ctx.lineTo(8, 5);
+  ctx.stroke();
+  ctx.fillStyle = "#e8c39e";
+  ctx.beginPath();
+  ctx.arc(4, 0, 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#1d3f6e";
+  ctx.beginPath();
+  ctx.arc(2.5, 0, 4.8, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#0f2a4d";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(4, -4.6);
+  ctx.lineTo(8, 0);
+  ctx.lineTo(4, 4.6);
+  ctx.stroke();
+  ctx.strokeStyle = "#333333";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(6, 4);
+  ctx.lineTo(8, 4);
+  ctx.stroke();
+  ctx.fillStyle = "#f4c542";
+  ctx.beginPath();
+  ctx.arc(9, 4, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#8a6508";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function dibuixarConVisio(guarda) {
@@ -213,27 +411,16 @@ function dibuixar() {
   const { lladre, guardes } = posicionsInterpolades();
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#efe7d2";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  dibuixarTerra();
+  dibuixarSortida(estat.sortida);
 
-  const sortida = estat.sortida;
-  ctx.fillStyle = "#7bc67b";
-  ctx.fillRect(sortida[0], sortida[1], sortida[2], sortida[3]);
-  ctx.strokeStyle = "#2f6b2f";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(sortida[0], sortida[1], sortida[2], sortida[3]);
-
-  ctx.fillStyle = "#666666";
   for (const paret of estat.parets) {
-    ctx.fillRect(paret[0], paret[1], paret[2], paret[3]);
+    dibuixarParet(paret);
   }
 
   for (const obra of estat.obres) {
     if (!obra.robada) {
-      dibuixarRectangleCentre(obra.x, obra.y, 20, "#d4a017");
-      ctx.strokeStyle = "#8a6508";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(obra.x - 10, obra.y - 10, 20, 20);
+      dibuixarObra(obra);
     }
   }
 
@@ -241,9 +428,9 @@ function dibuixar() {
     dibuixarConVisio(guarda);
   }
   for (const guarda of guardes) {
-    dibuixarRectangleCentre(guarda.x, guarda.y, 20, "#c0392b");
+    dibuixarGuarda(guarda);
   }
-  dibuixarRectangleCentre(lladre.x, lladre.y, 20, "#2c3e50");
+  dibuixarLladre(lladre);
 
   ctx.fillStyle = "#1a1a1a";
   ctx.font = "20px Arial";
