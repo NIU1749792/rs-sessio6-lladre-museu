@@ -46,7 +46,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (3.1 → 3.7).
 ### 3.B Rànquing
 - [x] Tasca 3.4: Crear `src/ranquing.py` amb les funcions per llegir el rànquing d'un fitxer JSON (llista buida si no existeix), validar el nom, afegir una puntuació i retornar el top 5 ordenat per temps. Afegir a `src/app.py` `GET /api/ranquing` i `POST /api/ranquing` segons l'apartat 1.3, amb la ruta del fitxer a `app.config["FITXER_RANQUING"]` (per defecte `data/ranquing.json`). (RF-16, RF-17, RF-18, RF-19, RNF-07)
 - [x] Tasca 3.5: Crear `test/test_ranquing.py` amb els tests GS-25, GS-26, GS-27, GS-28 i GS-29, fent servir un fitxer temporal (`tmp_path`) i preparant la victòria de la partida des del test, i verificar que passen.
-- [ ] Tasca 3.6: Modificar `src/templates/index.html` i `src/static/joc.js` perquè, quan el resultat és `victoria`, es mostri un camp per escriure el nom i un botó "Desar", es cridi `POST /api/ranquing` i es mostrin els missatges d'error; i perquè es vegi sempre una taula amb el top 5 (`GET /api/ranquing`) al costat del Canvas. (RF-16, RF-17, RF-19)
+- [x] Tasca 3.6: Modificar `src/templates/index.html` i `src/static/joc.js` perquè, quan el resultat és `victoria`, es mostri un camp per escriure el nom i un botó "Desar", es cridi `POST /api/ranquing` i es mostrin els missatges d'error; i perquè es vegi sempre una taula amb el top 5 (`GET /api/ranquing`) al costat del Canvas. (RF-16, RF-17, RF-19)
 
 ### 3.C Validació
 - [ ] Tasca 3.7: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-29 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).

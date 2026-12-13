@@ -1,11 +1,18 @@
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
+const zonaDesar = document.getElementById("zona-desar");
+const formulariRanquing = document.getElementById("formulari-ranquing");
+const campNom = document.getElementById("nom");
+const botoDesar = document.getElementById("boto-desar");
+const missatgeRanquing = document.getElementById("missatge-ranquing");
+const cosRanquing = document.getElementById("cos-ranquing");
 const teclesPremudes = new Set();
 const teclesFletxa = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 let estat = null;
 let estatAnterior = null;
 let momentEstatAnterior = 0;
 let momentEstat = 0;
+let puntuacioDesada = false;
 
 window.addEventListener("keydown", (event) => {
   if (teclesFletxa.includes(event.key)) {
@@ -27,6 +34,8 @@ async function reiniciar() {
   estatAnterior = null;
   momentEstatAnterior = 0;
   momentEstat = performance.now();
+  reiniciarFormulariRanquing();
+  actualitzarInterficie();
 }
 
 async function pas() {
@@ -40,7 +49,81 @@ async function pas() {
   momentEstatAnterior = momentEstat;
   estat = nouEstat;
   momentEstat = performance.now();
+  actualitzarInterficie();
 }
+
+function reiniciarFormulariRanquing() {
+  puntuacioDesada = false;
+  campNom.value = "";
+  missatgeRanquing.textContent = "";
+  zonaDesar.hidden = true;
+}
+
+function actualitzarInterficie() {
+  if (!estat) {
+    return;
+  }
+  zonaDesar.hidden = estat.resultat !== "victoria" || puntuacioDesada;
+  if (estat.resultat !== "victoria") {
+    missatgeRanquing.textContent = "";
+  }
+}
+
+function mostrarRanquing(ranquing) {
+  cosRanquing.textContent = "";
+  for (const entrada of ranquing) {
+    const fila = document.createElement("tr");
+    const nom = document.createElement("td");
+    nom.textContent = entrada.nom;
+    const temps = document.createElement("td");
+    temps.textContent = `${entrada.temps} s`;
+    fila.appendChild(nom);
+    fila.appendChild(temps);
+    cosRanquing.appendChild(fila);
+  }
+}
+
+async function carregarRanquing() {
+  try {
+    const resposta = await fetch("/api/ranquing");
+    if (!resposta.ok) {
+      return;
+    }
+    mostrarRanquing(await resposta.json());
+  } catch (error) {
+    return;
+  }
+}
+
+async function desarPuntuacio(event) {
+  event.preventDefault();
+  if (!estat || estat.resultat !== "victoria" || puntuacioDesada) {
+    return;
+  }
+  missatgeRanquing.textContent = "";
+  botoDesar.disabled = true;
+  try {
+    const resposta = await fetch("/api/ranquing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nom: campNom.value }),
+    });
+    const dades = await resposta.json();
+    if (resposta.status === 201) {
+      puntuacioDesada = true;
+      zonaDesar.hidden = true;
+      mostrarRanquing(dades);
+    } else {
+      missatgeRanquing.textContent = dades.error || "";
+    }
+  } catch (error) {
+    missatgeRanquing.textContent = "No es pot desar la puntuació";
+  } finally {
+    botoDesar.disabled = false;
+  }
+}
+
+formulariRanquing.addEventListener("submit", desarPuntuacio);
 
 async function bucle() {
   const inici = Date.now();
@@ -184,6 +267,7 @@ function bucleDibuix() {
 }
 
 async function iniciar() {
+  await carregarRanquing();
   await reiniciar();
   bucle();
   requestAnimationFrame(bucleDibuix);

@@ -14,19 +14,100 @@
         justify-content: center;
         padding: 16px;
       }
+      .layout {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
       .contenidor {
-        width: 1000px;
+        flex: 0 0 auto;
       }
       canvas {
         display: block;
         background: #efe7d2;
         border: 2px solid #444;
       }
+      .panell {
+        width: 240px;
+        flex: 0 0 auto;
+        background: #2b2b2b;
+        border: 2px solid #444;
+        box-sizing: border-box;
+        padding: 12px;
+      }
+      .panell h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .panell section + section {
+        margin-top: 20px;
+      }
+      #zona-desar[hidden] {
+        display: none;
+      }
+      #formulari-ranquing {
+        display: flex;
+        gap: 6px;
+      }
+      #nom {
+        flex: 1;
+        min-width: 0;
+        padding: 6px;
+      }
+      #formulari-ranquing button {
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      #missatge-ranquing {
+        min-height: 20px;
+        margin: 8px 0 0;
+        color: #ffb3b3;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 4px 6px;
+        border-bottom: 1px solid #444;
+        font-size: 15px;
+        text-align: left;
+      }
+      th:last-child,
+      td:last-child {
+        text-align: right;
+      }
     </style>
   </head>
   <body>
-    <div class="contenidor">
-      <canvas id="joc" width="1000" height="800"></canvas>
+    <div class="layout">
+      <div class="contenidor">
+        <canvas id="joc" width="1000" height="800"></canvas>
+      </div>
+      <aside class="panell">
+        <section id="zona-desar" hidden>
+          <h2>Desa la puntuació</h2>
+          <form id="formulari-ranquing">
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" maxlength="12" autocomplete="off">
+            <button id="boto-desar" type="submit">Desar</button>
+          </form>
+          <p id="missatge-ranquing"></p>
+        </section>
+        <section>
+          <h2>Top 5</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Temps</th>
+              </tr>
+            </thead>
+            <tbody id="cos-ranquing"></tbody>
+          </table>
+        </section>
+      </aside>
     </div>
     <script src="/static/joc.js"></script>
   </body>
