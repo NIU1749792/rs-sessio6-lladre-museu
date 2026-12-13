@@ -15,19 +15,21 @@ El Lladre del Museu - Instruccions d'execució
    (També funciona http://localhost:5000. VS Code redirigeix el port 5000 del contenidor.)
 
 4. Controls: mou el lladre amb les fletxes del teclat.
-   Objectiu: roba les 3 obres (quadrats daurats) i arriba a la sortida (rectangle verd, a dalt a l'esquerra)
+   El museu té 5 sales connectades per portes. Comences a la sala de baix a l'esquerra.
+   Objectiu: roba les 3 obres (quadres amb marc daurat) i arriba a la sortida (porta verda
+   "SORTIDA", a dalt a l'esquerra)
    sense estar 4 s seguits dins el con de visió dels 2 guardes (el temps es compta
    mentre algun guarda et vegi). Les parets tapen la visió dels guardes.
    Per començar una partida nova, recarrega la pàgina.
 
 5. Rànquing: quan guanyes, escriu el teu nom (1 a 12 caràcters) i prem "Desar".
-   A la dreta es mostren els 5 millors temps. Es guarden a data/ranquing.json,
+   Al panell de la dreta hi ha el marcador (obres i temps) i els 5 millors temps. Es guarden a data/ranquing.json,
    que es crea sol i es manté encara que reiniciïs el servidor.
 
 6. Per aturar el servidor, prem Ctrl+C a la terminal.
 
 Tests
 -----
-Executa tots els tests (escenaris GS-01..GS-29, API i rànquing) amb:
+Executa tots els tests (escenaris GS-01..GS-32, API i rànquing) amb:
 
     python3 -m pytest test

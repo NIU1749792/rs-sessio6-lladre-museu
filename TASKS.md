@@ -64,4 +64,4 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (4.1 → 4.5).
 - [x] Tasca 4.4: Treure el marcador del Canvas i mostrar-lo al panell lateral de `src/templates/index.html`, a sobre del rànquing, amb els textos "Obres: X/3" i "Temps: N s". (RF-14 [v4.0])
 
 ### 4.C Validació
-- [ ] Tasca 4.5: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-32 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).
+- [x] Tasca 4.5: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-32 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).
