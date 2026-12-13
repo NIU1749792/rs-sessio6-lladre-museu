@@ -56,7 +56,7 @@ Objectiu: Que el joc sembli un museu de veritat, amb sales i portes, i que cada 
 Dependències: les tasques s'han d'executar en l'ordre indicat (4.1 → 4.5).
 
 ### 4.A Mapa del museu
-- [ ] Tasca 4.1: Canviar a `src/nivell.py` les obres, les 13 parets, les rutes i les posicions inicials dels dos guardes pels valors **[v4.0]** de l'apartat 1.2 de `SPECIFICATIONS.md`. No canviïs `src/joc.py`. (RF-21)
+- [x] Tasca 4.1: Canviar a `src/nivell.py` les obres, les 13 parets, les rutes i les posicions inicials dels dos guardes pels valors **[v4.0]** de l'apartat 1.2 de `SPECIFICATIONS.md`. No canviïs `src/joc.py`. (RF-21)
 - [ ] Tasca 4.2: Crear `test/test_nivell.py` amb els tests GS-30, GS-31 i GS-32 sobre el nivell per defecte i verificar que passen tots els tests. (RF-21, RF-06)
 
 ### 4.B Aspecte
