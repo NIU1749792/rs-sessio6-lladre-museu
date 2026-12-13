@@ -1,8 +1,9 @@
-# SPECIFICATIONS.md — El Lladre del Museu (v2.0)
+# SPECIFICATIONS.md — El Lladre del Museu (v3.0)
 
 > **Historial de versions**
 > - v1.0 — Increment 1 (MVP): un nivell, un guarda, victòria i derrota.
 > - v2.0 — Increment 2: les parets tapen la visió del guarda i el moviment es dibuixa de manera fluida. Els canvis respecte a la v1.0 porten l'etiqueta **[v2.0]**.
+> - v3.0 — Increment 3: un segon guarda i un rànquing amb els 5 millors temps. Els canvis respecte a la v2.0 porten l'etiqueta **[v3.0]**.
 
 ## 1. Visió General
 
@@ -13,6 +14,8 @@ L'objectiu del joc és robar 3 obres d'un museu i escapar per la sortida, i la p
 A l'Increment 1 (MVP) només hi haurà un guarda i les funcions bàsiques: que els personatges es moguin, que el lladre pugui robar les obres i que el guarda pugui patrullar la seva ruta, perseguir el lladre quan el veu i tornar a la ruta quan el perd. A l'Increment 1 les parets bloquegen el moviment, però no tapen la visió del guarda.
 
 **[v2.0]** A l'Increment 2 les parets també tapen la visió del guarda, de manera que el lladre s'hi pot amagar al darrere, i el navegador dibuixa el moviment de manera fluida, a la freqüència de refresc de la pantalla, sense canviar el ritme de 20 passos per segon del servidor.
+
+**[v3.0]** A l'Increment 3 hi ha dos guardes, cadascun amb la seva ruta i el seu estat, i quan el jugador guanya pot desar el seu nom i el seu temps en un rànquing que mostra els 5 millors temps (els més curts). El rànquing es guarda en un fitxer JSON al servidor, de manera que es manté encara que es reiniciï Flask.
 
 El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfics i la lectura del teclat. Després hi haurà la part de Flask, que és tota la lògica del joc: el moviment, les col·lisions amb les parets, el comportament del guarda, robar les obres i la victòria o la derrota. El navegador envia les tecles a Flask, i Flask li retorna l'estat del joc per dibuixar-lo.
 
@@ -26,7 +29,7 @@ El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfi
 | Velocitat del lladre | 4 px per pas (80 px/s) |
 | Velocitat del guarda | 2 px per pas (40 px/s) |
 | Nombre d'obres | 3 |
-| Nombre de guardes | 1 (diversos guardes a l'Increment 2) |
+| Nombre de guardes | **[v3.0]** 2. A la v1.0 i la v2.0 n'hi havia 1. Cada guarda té la seva ruta, la seva posició, la seva direcció i el seu estat. Els guardes no xoquen entre ells. |
 | Radi del con de visió | 100 px, mesurats entre el centre del guarda i el centre del lladre |
 | Línia de visió **[v2.0]** | El segment que va del centre del guarda al centre del lladre. Una paret tapa la visió si aquest segment toca o travessa el seu rectangle. |
 | Freqüència de dibuix **[v2.0]** | La de la pantalla (`requestAnimationFrame`, normalment 60 fps) |
@@ -34,9 +37,11 @@ El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfi
 | Direcció on mira el guarda | La direcció de l'últim moviment del guarda |
 | Les parets tapen la visió? | **[v2.0]** Sí. A la v1.0 no la tapaven. |
 | Temps dins el con per ser atrapat | 4 s seguits = 80 passos (es reinicia quan el lladre surt del con) |
-| Temps per perdre el lladre | 2 s seguits sense veure'l = 40 passos |
+| Temps per perdre el lladre | 2 s seguits sense veure'l = 40 passos (cada guarda té el seu comptador) |
+| Temps dins el con **[v3.0]** | Un sol comptador per a la partida: suma 1 pas si **algun** guarda veu el lladre i torna a 0 quan **cap** guarda el veu. |
+| Rànquing **[v3.0]** | Els 5 millors temps (en segons enters, de menor a major). Nom de 1 a 12 caràcters. Es desa a `data/ranquing.json`. |
 
-### 1.2 Nivell de l'Increment 1
+### 1.2 Nivell
 
 Hi ha un sol nivell fix. Les parets i la sortida són rectangles definits per `(x, y, amplada, alçada)`, on `(x, y)` és la cantonada superior esquerra.
 
@@ -46,8 +51,10 @@ Hi ha un sol nivell fix. Les parets i la sortida són rectangles definits per `(
 | Sortida | Rectangle (20, 20, 60, 60) |
 | Obres | (500, 380), (900, 150) i (450, 730) |
 | Parets | (400, 300, 200, 20), (600, 450, 20, 150) i (100, 400, 150, 20) |
-| Ruta del guarda (tancada, es repeteix) | (300, 250) → (800, 250) → (800, 650) → (300, 650) → (300, 250) |
-| Posició inicial del guarda | (300, 250), en estat Patrullant, mirant cap a (800, 250) |
+| Ruta del guarda 1 (tancada, es repeteix) | (300, 250) → (800, 250) → (800, 650) → (300, 650) → (300, 250) |
+| Posició inicial del guarda 1 | (300, 250), en estat Patrullant, mirant cap a (800, 250) |
+| Ruta del guarda 2 **[v3.0]** (tancada, vigila l'obra (900, 150)) | (840, 60) → (970, 60) → (970, 240) → (840, 240) → (840, 60) |
+| Posició inicial del guarda 2 **[v3.0]** | (840, 60), en estat Patrullant, mirant cap a (970, 60) |
 
 Definicions que fan servir els requisits:
 - **Tocar**: dos quadrats o rectangles es toquen quan les seves àrees se solapen.
@@ -57,18 +64,21 @@ Definicions que fan servir els requisits:
 ### 1.3 Arquitectura i API
 
 - El navegador fa una petició `POST /api/pas` cada 50 ms amb les fletxes premudes en aquell moment, per exemple `{"tecles": ["ArrowRight"]}`. Si hi ha una fletxa horitzontal i una de vertical alhora, el lladre es mou en totes dues direccions.
-- **[v2.0]** Per cada petició, Flask executa els passos de joc que toquen segons el **temps real** transcorregut des de l'inici de la partida: com a mínim 1 i com a màxim 10 per petició. Així el joc va a 20 passos per segon encara que les peticions arribin amb retard (a la v1.0 s'executava sempre 1 pas per petició). Després retorna l'estat complet del joc en JSON: el lladre, el guarda (posició, direcció i estat), les obres, les parets, la sortida, el marcador i el resultat (`en_curs`, `victoria` o `derrota`).
+- **[v2.0]** Per cada petició, Flask executa els passos de joc que toquen segons el **temps real** transcorregut des de l'inici de la partida: com a mínim 1 i com a màxim 10 per petició. Així el joc va a 20 passos per segon encara que les peticions arribin amb retard (a la v1.0 s'executava sempre 1 pas per petició). Després retorna l'estat complet del joc en JSON: el lladre, **[v3.0]** la llista `guardes` (posició, direcció i estat de cada guarda; es manté també la clau `guarda` amb el primer guarda), les obres, les parets, la sortida, el marcador i el resultat (`en_curs`, `victoria` o `derrota`).
 - `POST /api/reiniciar` crea una partida nova. El navegador el crida en carregar la pàgina.
 - `GET /` retorna la pàgina del joc amb el Canvas de 1000 × 800 px.
 - Quan la partida ha acabat, `POST /api/pas` retorna l'estat sense canviar-lo.
+- **[v3.0]** `GET /api/ranquing` retorna els 5 millors temps, de menor a major, com a llista JSON de `{"nom": ..., "temps": ...}` (temps en segons). Si el fitxer no existeix, retorna `[]`.
+- **[v3.0]** `POST /api/ranquing` amb `{"nom": "Anna"}` desa el nom i el temps de la partida actual i retorna el top 5 amb codi 201. Només es pot fer si la partida acaba amb victòria i una sola vegada per partida; si no, retorna 409 amb `{"error": "No es pot desar la puntuació"}`. El nom s'escriu sense espais a l'inici ni al final i ha de tenir entre 1 i 12 caràcters; si no, retorna 400 amb `{"error": "Nom no vàlid"}`. Si hi ha temps iguals, queda primer el que es va desar abans.
+- **[v3.0]** El fitxer del rànquing és `data/ranquing.json` (UTF-8). Si no existeix, es crea en desar la primera puntuació. La ruta es pot canviar amb la configuració de Flask perquè els tests facin servir un fitxer temporal.
 
 Ordre de cada pas de joc:
 1. Moure el lladre segons les tecles (RF-01, RF-02).
 2. Comprovar si toca una obra (RF-03) i si ha arribat a la sortida (RF-04, RF-05). Si guanya, el pas acaba aquí.
-3. Calcular si el guarda veu el lladre (RF-07), amb la posició nova del lladre i la posició i direcció actuals del guarda.
-4. Actualitzar els comptadors i fer les transicions d'estat del guarda (RF-09, RF-10, RF-11, RF-13).
+3. Calcular si **cada** guarda veu el lladre (RF-07), amb la posició nova del lladre i la posició i direcció actuals de cada guarda.
+4. Actualitzar els comptadors i fer les transicions d'estat de cada guarda (RF-09, RF-10, RF-11). **[v3.0]** Sumar 1 pas a `temps_dins_con` si algun guarda veu el lladre, o posar-lo a 0 si cap el veu (RF-12, RF-13 [v3.0]).
 5. Comprovar la derrota (RF-12). Si perd, el pas acaba aquí.
-6. Moure el guarda segons el seu estat nou (RF-06, RF-09, RF-10). El guarda tampoc pot travessar parets: si el moviment el fa entrar en una paret, prova de moure's només en l'eix x i després només en l'eix y.
+6. Moure cada guarda segons el seu estat nou (RF-06, RF-09, RF-10). El guarda tampoc pot travessar parets: si el moviment el fa entrar en una paret, prova de moure's només en l'eix x i després només en l'eix y.
 7. Sumar 1 pas al temps de partida (RF-14).
 
 ## 2. User Stories (Històries d'Usuari)
@@ -86,12 +96,15 @@ Patró: **Com a** [rol], **vull** [acció], **per a** [benefici].
 - **US-09:** Com a jugador, vull veure un marcador amb les obres robades i el temps per a saber com va la partida.
 - **US-10 [v2.0]:** Com a jugador, vull que les parets tapin la visió del guarda per a poder amagar-me darrere seu.
 - **US-11 [v2.0]:** Com a jugador, vull que el lladre i el guarda es moguin de manera fluida per a controlar millor el lladre.
+- **US-12 [v3.0]:** Com a jugador, vull que hi hagi dos guardes amb rutes diferents per a tenir un repte més difícil.
+- **US-13 [v3.0]:** Com a jugador, vull escriure el meu nom quan guanyo per a desar el meu temps al rànquing.
+- **US-14 [v3.0]:** Com a jugador, vull veure els 5 millors temps per a saber si he millorat i competir amb altres jugadors.
 
 ## 3. Models (Mermaid)
 
 ### 3.1 Diagrama d'estats del guarda
 
-El guarda té tres estats: **Patrullant**, **Perseguint** i **Tornant**. La partida acaba en derrota quan el guarda atrapa el lladre. Cada transició segueix el format `esdeveniment [condició] / acció`.
+El guarda té tres estats: **Patrullant**, **Perseguint** i **Tornant**. **[v3.0]** Cada guarda té la seva pròpia màquina d'estats, amb el seu `temps_sense_veure`; el `temps_dins_con` és compartit per tota la partida. La partida acaba en derrota quan el guarda atrapa el lladre. Cada transició segueix el format `esdeveniment [condició] / acció`.
 
 ```mermaid
 stateDiagram-v2
@@ -114,7 +127,7 @@ stateDiagram-v2
 
 - **pas_de_joc** és l'esdeveniment que Flask genera 20 vegades per segon (cada 0,05 s). A cada pas es comproven les condicions de les transicions.
 - **lladre dins el con** vol dir que la distància entre el guarda i el lladre és de 100 px o menys, que el lladre és a 45° o menys de la direcció on mira el guarda (90° en total) i **[v2.0]** que cap paret talla la línia de visió entre tots dos.
-- **temps_dins_con** suma 0,05 s a cada pas en què el guarda veu el lladre, i torna a 0 quan el lladre surt del con. Per això els 4 s han de ser seguits.
+- **temps_dins_con** suma 0,05 s a cada pas en què el guarda veu el lladre, i torna a 0 quan el lladre surt del con. Per això els 4 s han de ser seguits. **[v3.0]** Amb dos guardes, suma si algun guarda veu el lladre i torna a 0 només quan cap guarda el veu.
 - **temps_sense_veure** suma 0,05 s a cada pas en què el guarda no veu el lladre, i torna a 0 quan el torna a veure.
 - Mentre és a Perseguint i veu el lladre, el guarda actualitza a cada pas l'última posició coneguda del lladre.
 - En arribar a la ruta (Tornant → Patrullant), el guarda continua cap al punt següent d'aquell punt de la ruta.
@@ -131,8 +144,8 @@ flowchart TD
     D -- No --> F{És a la sortida amb 3 obres?}
     E --> F
     F -- Sí --> G(Mostrar Has guanyat)
-    F -- No --> H(Actualitzar el guarda segons el seu estat)
-    H --> I{El lladre és dins el con?}
+    F -- No --> H(Actualitzar cada guarda segons el seu estat)
+    H --> I{Algun guarda veu el lladre?}
     I -- Sí --> J(Sumar 0,05 s a temps_dins_con)
     I -- No --> K(Posar temps_dins_con a 0)
     J --> L{temps_dins_con >= 4 s?}
@@ -142,6 +155,34 @@ flowchart TD
     N --> B
     G --> Z((( )))
     M --> Z
+```
+
+**[v3.0]** Els nodes H i I ara parlen de **cada** guarda i d'**algun** guarda (a la v2.0 només n'hi havia un).
+
+### 3.3 Diagrama de seqüència: desar una puntuació al rànquing [v3.0]
+
+```mermaid
+sequenceDiagram
+    actor J as Jugador
+    participant N as Navegador (joc.js)
+    participant F as Flask (app.py)
+    participant R as ranquing.json
+    J->>N: Arriba a la sortida amb les 3 obres
+    N->>F: POST /api/pas
+    F-->>N: resultat = victoria, temps
+    N->>J: Mostra "Has guanyat" i el camp del nom
+    J->>N: Escriu el nom i prem Desar
+    N->>F: POST /api/ranquing {"nom": "Anna"}
+    alt Nom vàlid i partida guanyada no desada
+        F->>R: Afegir {nom, temps} i desar
+        F-->>N: 201 + top 5
+        N->>J: Mostra el rànquing
+    else Nom buit o massa llarg
+        F-->>N: 400 "Nom no vàlid"
+        N->>J: Mostra "Nom no vàlid"
+    else Partida no guanyada o ja desada
+        F-->>N: 409 "No es pot desar la puntuació"
+    end
 ```
 
 ## 4. Requisits
@@ -163,9 +204,14 @@ Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / 
 | RF-09 | Tan aviat com el guarda vegi el lladre en estat Patrullant o Tornant, el sistema ha de canviar el guarda a l'estat Perseguint i moure'l 2 px per pas de joc cap a la posició del lladre. | US-06 |
 | RF-10 | Si el guarda en estat Perseguint porta 2 s seguits sense veure el lladre, el sistema ha de canviar el guarda a l'estat Tornant i moure'l cap al punt de la seva ruta més proper. | US-07 |
 | RF-11 | Tan aviat com el guarda en estat Tornant arribi a la seva ruta, el sistema ha de canviar el guarda a l'estat Patrullant. | US-07 |
-| RF-12 | Si el lladre és 4 s seguits dins el camp de visió del guarda, el sistema ha d'acabar la partida amb derrota i mostrar el missatge "T'han atrapat". | US-08 |
-| RF-13 | Tan aviat com el lladre surti del camp de visió del guarda, el sistema ha de reiniciar a 0 el temps que el lladre porta dins el camp de visió. | US-08 |
+| RF-12 [v3.0] | Si el lladre és 4 s seguits dins el camp de visió d'algun guarda, el sistema ha d'acabar la partida amb derrota i mostrar el missatge "T'han atrapat". | US-08, US-12 |
+| RF-13 [v3.0] | Tan aviat com el lladre no sigui dins el camp de visió de cap guarda, el sistema ha de reiniciar a 0 el temps que el lladre porta dins el camp de visió. | US-08, US-12 |
 | RF-14 | El sistema ha de proveir al jugador la capacitat de veure un marcador amb el nombre d'obres robades (de 0 a 3) i el temps de partida en segons. | US-09 |
+| RF-15 [v3.0] | El sistema ha de moure cada guarda per la seva pròpia ruta i aplicar a cada guarda, per separat, les regles RF-06 a RF-11. | US-12 |
+| RF-16 [v3.0] | Tan aviat com la partida acabi amb victòria, el sistema ha de proveir al jugador la capacitat d'escriure un nom i desar-lo al rànquing amb el temps de la partida en segons. | US-13 |
+| RF-17 [v3.0] | Si el nom, sense espais a l'inici ni al final, té 0 caràcters o més de 12, el sistema ha de rebutjar-lo i mostrar el missatge "Nom no vàlid". | US-13 |
+| RF-18 [v3.0] | Si la partida no ha acabat amb victòria o la puntuació ja s'ha desat, el sistema ha de rebutjar la petició de desar amb el missatge "No es pot desar la puntuació". | US-13 |
+| RF-19 [v3.0] | El sistema ha de proveir al jugador la capacitat de veure els 5 millors temps del rànquing, ordenats de menor a major, amb el nom i el temps en segons. | US-14 |
 
 ### 4.2 Requisits no funcionals (RNF)
 
@@ -177,6 +223,7 @@ Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / 
 | RNF-04 | El sistema ha de permetre provar la lògica del joc amb pytest sense obrir el navegador. | Provabilitat |
 | RNF-05 | El sistema ha de funcionar en la versió actual de Chrome i de Firefox sense instal·lar cap complement. | Portabilitat |
 | RNF-06 [v2.0] | El navegador ha de dibuixar el joc amb `requestAnimationFrame` i interpolar linealment les posicions del lladre i del guarda entre els dos últims estats rebuts de `/api/pas`. El JavaScript no ha de calcular cap regla del joc. | Usabilitat (US-11) |
+| RNF-07 [v3.0] | El sistema ha de guardar el rànquing al fitxer `data/ranquing.json`, de manera que es mantingui encara que es reiniciï el servidor Flask. | Persistència |
 
 ## 5. Criteris d'acceptació i proves (Gherkin scenarios)
 
@@ -306,6 +353,58 @@ Escenari: GS-19 El marcador mostra l'estat de la partida (RF-14)
   Donat que el lladre ha robat 1 obra
   Quan han passat 30 s (600 passos) des de l'inici de la partida
   Llavors el marcador mostra "Obres: 1/3" i "Temps: 30 s"
+
+# [v3.0] Dos guardes (US-12)
+Escenari: GS-22 Els dos guardes es mouen cadascun per la seva ruta (RF-15)
+  Donat que el guarda A és en estat Patrullant a (500, 100) i el següent punt de la seva ruta és (600, 100)
+  I el guarda B és en estat Patrullant a (200, 500) i el següent punt de la seva ruta és (200, 600)
+  I el lladre és fora del camp de visió dels dos guardes
+  Quan passa 1 pas de joc
+  Llavors el guarda A és a (502, 100)
+  I el guarda B és a (200, 502)
+
+Escenari: GS-23 Només el guarda que veu el lladre el persegueix (RF-15)
+  Donat que el guarda A és en estat Patrullant a (500, 400) mirant cap a la dreta
+  I el guarda B és en estat Patrullant a (200, 700) mirant cap a la dreta
+  Quan el lladre és a (580, 400) durant 1 pas de joc
+  Llavors el guarda A passa a l'estat Perseguint
+  I el guarda B continua en estat Patrullant
+
+Escenari: GS-24 El temps dins el con és compartit entre els guardes (RF-12 [v3.0], RF-13 [v3.0])
+  Donat que el lladre ha estat dins el camp de visió del guarda A durant 50 passos seguits
+  Quan el lladre passa directament al camp de visió del guarda B, sense quedar fora de tots dos, i hi és 30 passos
+  Llavors la partida acaba amb derrota
+  I es mostra el missatge "T'han atrapat"
+
+# [v3.0] Rànquing (US-13, US-14)
+Escenari: GS-25 Desar el nom després de guanyar (RF-16)
+  Donat que la partida ha acabat amb victòria amb un temps de 42 s
+  I el rànquing és buit
+  Quan el jugador desa el nom "Anna"
+  Llavors el rànquing conté Anna amb 42 s
+  I la resposta té el codi 201
+
+Escenari: GS-26 Un nom buit es rebutja (RF-17)
+  Donat que la partida ha acabat amb victòria
+  Quan el jugador desa el nom "   "
+  Llavors la resposta té el codi 400 i el missatge "Nom no vàlid"
+  I el rànquing no canvia
+
+Escenari: GS-27 No es pot desar sense haver guanyat (RF-18)
+  Donat que la partida està en curs
+  Quan el jugador desa el nom "Anna"
+  Llavors la resposta té el codi 409 i el missatge "No es pot desar la puntuació"
+  I el rànquing no canvia
+
+Escenari: GS-28 El rànquing mostra els 5 millors temps ordenats (RF-19)
+  Donat que el rànquing té els temps 50, 30, 45, 60, 35 i 40 s
+  Quan el jugador consulta el rànquing
+  Llavors veu els temps 30, 35, 40, 45 i 50 s, en aquest ordre
+
+Escenari: GS-29 El rànquing buit (RF-19, RNF-07)
+  Donat que el fitxer del rànquing no existeix
+  Quan el jugador consulta el rànquing
+  Llavors rep una llista buida
 ```
 
-Els requisits no funcionals es comproven d'aquesta manera: RNF-01 i RNF-04 amb tests de pytest que criden directament la lògica del joc, i RNF-02, RNF-03, RNF-05 i RNF-06 revisant el codi i provant el joc als dos navegadors.
+Els requisits no funcionals es comproven d'aquesta manera: RNF-01 i RNF-04 amb tests de pytest que criden directament la lògica del joc, RNF-07 **[v3.0]** amb tests de pytest-flask que fan servir un fitxer de rànquing temporal, i RNF-02, RNF-03, RNF-05 i RNF-06 revisant el codi i provant el joc als dos navegadors.
