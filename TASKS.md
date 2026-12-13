@@ -40,7 +40,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (3.1 → 3.7).
 
 ### 3.A Dos guardes
 - [x] Tasca 3.1: Refactoritzar `src/joc.py` perquè el joc guardi una llista de guardes (cadascun amb la seva posició, ruta, direcció, estat, índex de ruta, última posició coneguda del lladre i `temps_sense_veure`), acceptant la clau `guardes` a la configuració i mantenint la compatibilitat amb les claus i els atributs antics (vegeu `AGENTS.md`). `a_diccionari()` ha de retornar la llista `guardes` i continuar retornant `guarda` amb el primer guarda. Tots els tests existents han de continuar passant sense canviar-los. (RF-15)
-- [ ] Tasca 3.2: Fer que `temps_dins_con` sigui compartit (suma si algun guarda veu el lladre i torna a 0 si cap el veu) i afegir a `test/test_joc.py` els tests GS-22, GS-23 i GS-24. (RF-12 [v3.0], RF-13 [v3.0], RF-15)
+- [x] Tasca 3.2: Fer que `temps_dins_con` sigui compartit (suma si algun guarda veu el lladre i torna a 0 si cap el veu) i afegir a `test/test_joc.py` els tests GS-22, GS-23 i GS-24. (RF-12 [v3.0], RF-13 [v3.0], RF-15)
 - [ ] Tasca 3.3: Afegir el guarda 2 a `src/nivell.py` (ruta i posició inicial de l'apartat 1.2) perquè el nivell per defecte tingui els dos guardes, i modificar `src/static/joc.js` perquè dibuixi (amb interpolació) tots els guardes de la llista `guardes` amb el seu con de visió. (RF-08, RF-15, RNF-06)
 
 ### 3.B Rànquing

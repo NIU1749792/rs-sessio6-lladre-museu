@@ -52,7 +52,7 @@ except ModuleNotFoundError:
     )
 
 
-CLAUX_GUARDA_ANTIGUES = (
+CLAUS_GUARDA_ANTIGUES = (
     "posicio_guarda",
     "ruta_guarda",
     "estat_guarda",
@@ -236,7 +236,7 @@ class Joc:
 
     def _crear_guardes(self, config, config_usuari):
         """Crea la llista de guardes respectant les claus antigues."""
-        claus_antigues = any(clau in config_usuari for clau in CLAUX_GUARDA_ANTIGUES)
+        claus_antigues = any(clau in config_usuari for clau in CLAUS_GUARDA_ANTIGUES)
         if "guardes" in config_usuari:
             dades_guardes = config_usuari["guardes"]
         elif "guardes" in config and not claus_antigues:
@@ -561,8 +561,8 @@ class Joc:
         if self._comprovar_sortida():
             return self.a_diccionari()
         # 3-4. Visió, comptadors i transicions de cada guarda.
-        vehicles = [self._actualitzar_guarda(guarda) for guarda in self.guardes]
-        if any(vehicles):
+        veuen = [self._actualitzar_guarda(guarda) for guarda in self.guardes]
+        if any(veuen):
             self.temps_dins_con += 1
         else:
             self.temps_dins_con = 0

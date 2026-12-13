@@ -349,3 +349,106 @@ def test_gs19_marcador_mostra_estat_de_la_partida():
     marcador = joc.a_diccionari()["marcador"]
     assert marcador["obres_text"] == "Obres: 1/3"
     assert marcador["temps_text"] == "Temps: 30 s"
+
+
+def test_gs22_els_dos_guardes_es_mouen_cadascun_per_la_seva_ruta():
+    joc = Joc(
+        {
+            "lladre": (900, 700),
+            "obres": [],
+            "sortida": (0, 0, 10, 10),
+            "parets": [],
+            "guardes": [
+                {
+                    "posicio": (500, 100),
+                    "ruta": [(500, 100), (600, 100)],
+                    "index_ruta": 1,
+                    "estat": "Patrullant",
+                    "direccio": (1, 0),
+                },
+                {
+                    "posicio": (200, 500),
+                    "ruta": [(200, 500), (200, 600)],
+                    "index_ruta": 1,
+                    "estat": "Patrullant",
+                    "direccio": (0, 1),
+                },
+            ],
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.guardes[0]["posicio"] == (502, 100)
+    assert joc.guardes[1]["posicio"] == (200, 502)
+
+
+def test_gs23_nomes_el_guarda_que_veu_el_lladre_el_persegueix():
+    joc = Joc(
+        {
+            "lladre": (580, 400),
+            "obres": [],
+            "sortida": (0, 0, 10, 10),
+            "parets": [],
+            "guardes": [
+                {
+                    "posicio": (500, 400),
+                    "ruta": [(500, 400), (600, 400)],
+                    "index_ruta": 1,
+                    "estat": "Patrullant",
+                    "direccio": (1, 0),
+                },
+                {
+                    "posicio": (200, 700),
+                    "ruta": [(200, 700), (300, 700)],
+                    "index_ruta": 1,
+                    "estat": "Patrullant",
+                    "direccio": (1, 0),
+                },
+            ],
+        }
+    )
+
+    joc.pas([])
+
+    assert joc.guardes[0]["estat"] == "Perseguint"
+    assert joc.guardes[1]["estat"] == "Patrullant"
+
+
+def test_gs24_temps_dins_con_compartit_entre_guardes():
+    joc = Joc(
+        {
+            "lladre": (560, 400),
+            "obres": [],
+            "sortida": (0, 0, 10, 10),
+            "parets": [],
+            "guardes": [
+                {
+                    "posicio": (500, 400),
+                    "ruta": [(500, 400), (600, 400)],
+                    "index_ruta": 1,
+                    "estat": "Perseguint",
+                    "direccio": (1, 0),
+                    "ultima_posicio_lladre": (560, 400),
+                },
+                {
+                    "posicio": (200, 700),
+                    "ruta": [(200, 700)],
+                    "index_ruta": 0,
+                    "estat": "Patrullant",
+                    "direccio": (1, 0),
+                },
+            ],
+        }
+    )
+
+    for _ in range(50):
+        joc.pas([])
+    assert joc.temps_dins_con == 50
+
+    joc.lladre = (280, 700)
+    for _ in range(30):
+        joc.pas([])
+
+    assert joc.resultat == "derrota"
+    assert joc.missatge == "T'han atrapat"
