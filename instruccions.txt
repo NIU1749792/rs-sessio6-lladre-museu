@@ -16,13 +16,18 @@ El Lladre del Museu - Instruccions d'execució
 
 4. Controls: mou el lladre amb les fletxes del teclat.
    Objectiu: roba les 3 obres (quadrats daurats) i arriba a la sortida (rectangle verd, a dalt a l'esquerra)
-   sense estar 4 s seguits dins el con de visió del guarda.
+   sense estar 4 s seguits dins el con de visió dels 2 guardes (el temps es compta
+   mentre algun guarda et vegi). Les parets tapen la visió dels guardes.
    Per començar una partida nova, recarrega la pàgina.
 
-5. Per aturar el servidor, prem Ctrl+C a la terminal.
+5. Rànquing: quan guanyes, escriu el teu nom (1 a 12 caràcters) i prem "Desar".
+   A la dreta es mostren els 5 millors temps. Es guarden a data/ranquing.json,
+   que es crea sol i es manté encara que reiniciïs el servidor.
+
+6. Per aturar el servidor, prem Ctrl+C a la terminal.
 
 Tests
 -----
-Executa tots els tests (escenaris GS-01..GS-19 i API) amb:
+Executa tots els tests (escenaris GS-01..GS-29, API i rànquing) amb:
 
     python3 -m pytest test

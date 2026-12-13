@@ -49,4 +49,4 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (3.1 → 3.7).
 - [x] Tasca 3.6: Modificar `src/templates/index.html` i `src/static/joc.js` perquè, quan el resultat és `victoria`, es mostri un camp per escriure el nom i un botó "Desar", es cridi `POST /api/ranquing` i es mostrin els missatges d'error; i perquè es vegi sempre una taula amb el top 5 (`GET /api/ranquing`) al costat del Canvas. (RF-16, RF-17, RF-19)
 
 ### 3.C Validació
-- [ ] Tasca 3.7: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-29 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).
+- [x] Tasca 3.7: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-29 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).
