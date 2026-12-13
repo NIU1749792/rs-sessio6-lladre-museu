@@ -50,3 +50,18 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (3.1 → 3.7).
 
 ### 3.C Validació
 - [x] Tasca 3.7: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-29 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).
+
+## Increment 4: Museu de 5 sales i personatges dibuixats (v4.0)
+Objectiu: Que el joc sembli un museu de veritat, amb sales i portes, i que cada element es reconegui sense ser un quadrat.
+Dependències: les tasques s'han d'executar en l'ordre indicat (4.1 → 4.5).
+
+### 4.A Mapa del museu
+- [ ] Tasca 4.1: Canviar a `src/nivell.py` les obres, les 13 parets, les rutes i les posicions inicials dels dos guardes pels valors **[v4.0]** de l'apartat 1.2 de `SPECIFICATIONS.md`. No canviïs `src/joc.py`. (RF-21)
+- [ ] Tasca 4.2: Crear `test/test_nivell.py` amb els tests GS-30, GS-31 i GS-32 sobre el nivell per defecte i verificar que passen tots els tests. (RF-21, RF-06)
+
+### 4.B Aspecte
+- [ ] Tasca 4.3: Modificar `src/static/joc.js` perquè dibuixi el terra amb rajoles, les parets color pedra, la sortida com a porta verda amb el text "SORTIDA", les obres com a quadres amb marc daurat, el lladre amb antifaç i sac i cada guarda amb uniforme blau, gorra i llanterna girat cap a la seva direcció, amb una funció de dibuix per a cada element, mantenint la interpolació i el con de visió. (RF-20, RNF-08)
+- [ ] Tasca 4.4: Treure el marcador del Canvas i mostrar-lo al panell lateral de `src/templates/index.html`, a sobre del rànquing, amb els textos "Obres: X/3" i "Temps: N s". (RF-14 [v4.0])
+
+### 4.C Validació
+- [ ] Tasca 4.5: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-32 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).

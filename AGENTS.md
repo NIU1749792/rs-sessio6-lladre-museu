@@ -8,14 +8,14 @@
 - [v3.0] El rànquing es guarda en un fitxer JSON (`data/ranquing.json`) amb el mòdul `json` de Python. La ruta del fitxer es llegeix de `app.config["FITXER_RANQUING"]` perquè els tests facin servir un fitxer temporal (`tmp_path`).
 
 ## Estructura del Repositori
-- `src/nivell.py` → constants del joc i del nivell (apartats 1.1 i 1.2 de `SPECIFICATIONS.md`).
+- `src/nivell.py` → constants del joc i del nivell (apartats 1.1 i 1.2 de `SPECIFICATIONS.md`). [v4.0] Inclou el museu de 5 sales.
 - `src/joc.py` → lògica del joc: lladre, obres, parets, sortida, guardes i màquina d'estats de cada guarda.
 - `src/ranquing.py` → [v3.0] llegir, validar, desar i ordenar el rànquing (sense Flask).
 - `src/app.py` → servidor Flask i API (`GET /`, `POST /api/reiniciar`, `POST /api/pas`, [v3.0] `GET /api/ranquing` i `POST /api/ranquing`).
 - `src/templates/index.html` → pàgina amb el Canvas.
-- `src/static/joc.js` → captura de tecles, bucle de 50 ms i dibuix.
+- `src/static/joc.js` → captura de tecles, bucle de 50 ms i dibuix. [v4.0] Una funció de dibuix per a cada element (per exemple `dibuixarLladre`, `dibuixarGuarda`, `dibuixarObra`, `dibuixarSortida`, `dibuixarParet`, `dibuixarTerra`).
 - `data/` → [v3.0] fitxer `ranquing.json` (no es puja a git).
-- `test/` → proves amb pytest (`conftest.py`, `test_joc.py`, `test_api.py`, [v3.0] `test_ranquing.py`).
+- `test/` → proves amb pytest (`conftest.py`, `test_joc.py`, `test_api.py`, [v3.0] `test_ranquing.py`, [v4.0] `test_nivell.py`).
 
 ## Comandes de Desenvolupament
 - Executar l'aplicació: `python3 src/app.py` (servidor a `http://localhost:5000`).
@@ -35,6 +35,7 @@
 - Cada escenari Gherkin (GS-xx) de `SPECIFICATIONS.md` ha de tenir com a mínim un test amb el seu identificador al nom (ex. `test_gs01_moviment_lladre`).
 - Els tests de la lògica criden directament `src/joc.py`, sense Flask ni navegador (RNF-04).
 - La interpolació del navegador (RNF-06) només afecta el dibuix: no pot canviar l'estat del joc ni la freqüència de peticions a `/api/pas`.
+- [v4.0] Els tests del nivell (`test/test_nivell.py`) fan servir el nivell per defecte (`Joc()` sense configuració). L'aspecte dels personatges no es prova amb pytest: es comprova obrint el joc al navegador.
 - Els tests de l'API fan servir pytest-flask, amb la fixture `app` definida a `test/conftest.py`.
 
 ## Regles de Gestió de Tasques (`TASKS.md`)
@@ -47,6 +48,7 @@
 
 ## Restriccions de Desenvolupament (Límits)
 - No instal·lis cap llibreria externa que no sigui a `requirements.txt`.
+- [v4.0] A l'Increment 4 no modifiquis `src/joc.py`, `src/app.py` ni `src/ranquing.py`: les regles no canvien. Els dibuixos es fan amb formes del Canvas 2D (rectangles, cercles, camins), sense fitxers d'imatge ni llibreries.
 - Només pots crear o modificar fitxers a `src/` i `test/`, i l'estat de les tasques a `TASKS.md`. [v3.0] L'aplicació pot escriure `data/ranquing.json` en executar-se, però tu no has de crear-lo a mà.
 - Mai modifiquis `AGENTS.md`, `SPECIFICATIONS.md`, `.devcontainer/` ni `requirements.txt`.
 - Mai executis comandes `git` (els commits els fa el desenvolupador).

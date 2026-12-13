@@ -1,9 +1,10 @@
-# SPECIFICATIONS.md — El Lladre del Museu (v3.0)
+# SPECIFICATIONS.md — El Lladre del Museu (v4.0)
 
 > **Historial de versions**
 > - v1.0 — Increment 1 (MVP): un nivell, un guarda, victòria i derrota.
 > - v2.0 — Increment 2: les parets tapen la visió del guarda i el moviment es dibuixa de manera fluida. Els canvis respecte a la v1.0 porten l'etiqueta **[v2.0]**.
 > - v3.0 — Increment 3: un segon guarda i un rànquing amb els 5 millors temps. Els canvis respecte a la v2.0 porten l'etiqueta **[v3.0]**.
+> - v4.0 — Increment 4: un mapa de museu amb 5 sales i portes, i personatges i objectes dibuixats amb figures reconeixibles en lloc de quadrats. Els canvis respecte a la v3.0 porten l'etiqueta **[v4.0]**.
 
 ## 1. Visió General
 
@@ -17,6 +18,8 @@ A l'Increment 1 (MVP) només hi haurà un guarda i les funcions bàsiques: que e
 
 **[v3.0]** A l'Increment 3 hi ha dos guardes, cadascun amb la seva ruta i el seu estat, i quan el jugador guanya pot desar el seu nom i el seu temps en un rànquing que mostra els 5 millors temps (els més curts). El rànquing es guarda en un fitxer JSON al servidor, de manera que es manté encara que es reiniciï Flask.
 
+**[v4.0]** A l'Increment 4 el nivell passa a ser un museu amb 5 sales connectades per portes (13 parets en lloc de 3), i el navegador dibuixa el lladre, els guardes, les obres, la sortida, les parets i el terra amb figures fetes amb el Canvas. Les regles del joc no canvien: per a la lògica, el lladre, els guardes i les obres continuen sent quadrats de 20 × 20 px.
+
 El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfics i la lectura del teclat. Després hi haurà la part de Flask, que és tota la lògica del joc: el moviment, les col·lisions amb les parets, el comportament del guarda, robar les obres i la victòria o la derrota. El navegador envia les tecles a Flask, i Flask li retorna l'estat del joc per dibuixar-lo.
 
 ### 1.1 Paràmetres del joc
@@ -25,7 +28,7 @@ El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfi
 | --- | --- |
 | Mida del mapa | 1000 × 800 px. L'origen (0, 0) és la cantonada superior esquerra; la x creix cap a la dreta i la y cap avall. |
 | Passos del joc per segon | 20 (1 pas = 0,05 s) |
-| Mida del lladre, del guarda i de les obres | Quadrats de 20 × 20 px. La seva posició és el **centre** del quadrat. |
+| Mida del lladre, del guarda i de les obres | Quadrats de 20 × 20 px. La seva posició és el **centre** del quadrat. **[v4.0]** Aquesta és la caixa de col·lisió; el dibuix pot ocupar fins a 28 × 28 px al voltant del centre, però no canvia la caixa. |
 | Velocitat del lladre | 4 px per pas (80 px/s) |
 | Velocitat del guarda | 2 px per pas (40 px/s) |
 | Nombre d'obres | 3 |
@@ -39,9 +42,12 @@ El joc estarà dividit en JS + Canvas, que és la part del navegador: els gràfi
 | Temps dins el con per ser atrapat | 4 s seguits = 80 passos (es reinicia quan el lladre surt del con) |
 | Temps per perdre el lladre | 2 s seguits sense veure'l = 40 passos (cada guarda té el seu comptador) |
 | Temps dins el con **[v3.0]** | Un sol comptador per a la partida: suma 1 pas si **algun** guarda veu el lladre i torna a 0 quan **cap** guarda el veu. |
+| Aspecte **[v4.0]** | Lladre: figura fosca amb antifaç i un sac. Guarda: figura amb uniforme blau i gorra, girada cap a la seva direcció, i lot (llanterna) al davant. Obra no robada: quadre amb marc daurat. Sortida: porta verda amb el text "SORTIDA". Parets: color pedra amb vora fosca. Terra: rajoles. Tot es dibuixa amb formes del Canvas 2D, sense imatges externes. |
 | Rànquing **[v3.0]** | Els 5 millors temps (en segons enters, de menor a major). Nom de 1 a 12 caràcters. Es desa a `data/ranquing.json`. |
 
 ### 1.2 Nivell
+
+**[v4.0]** El nivell és el museu de 5 sales de l'apartat 3.4. Els valors de la v3.0 que canvien es marquen **[v4.0]**.
 
 Hi ha un sol nivell fix. Les parets i la sortida són rectangles definits per `(x, y, amplada, alçada)`, on `(x, y)` és la cantonada superior esquerra.
 
@@ -49,12 +55,12 @@ Hi ha un sol nivell fix. Les parets i la sortida són rectangles definits per `(
 | --- | --- |
 | Posició inicial del lladre | (60, 740) |
 | Sortida | Rectangle (20, 20, 60, 60) |
-| Obres | (500, 380), (900, 150) i (450, 730) |
-| Parets | (400, 300, 200, 20), (600, 450, 20, 150) i (100, 400, 150, 20) |
-| Ruta del guarda 1 (tancada, es repeteix) | (300, 250) → (800, 250) → (800, 650) → (300, 650) → (300, 250) |
-| Posició inicial del guarda 1 | (300, 250), en estat Patrullant, mirant cap a (800, 250) |
-| Ruta del guarda 2 **[v3.0]** (tancada, vigila l'obra (900, 150)) | (840, 60) → (970, 60) → (970, 240) → (840, 240) → (840, 60) |
-| Posició inicial del guarda 2 **[v3.0]** | (840, 60), en estat Patrullant, mirant cap a (970, 60) |
+| Obres **[v4.0]** | (500, 400), (900, 150) i (850, 650) |
+| Parets **[v4.0]** (13) | Envans entre sales: (330, 0, 20, 300), (330, 380, 20, 180), (330, 640, 20, 160), (0, 420, 140, 20), (220, 420, 110, 20), (650, 0, 20, 100), (650, 180, 20, 240), (650, 500, 20, 300), (670, 300, 150, 20) i (900, 300, 100, 20). Vitrines i pedestals: (470, 200, 60, 20), (760, 560, 20, 120) i (150, 600, 60, 20). |
+| Ruta del guarda 1 **[v4.0]** (tancada, galeria central) | (400, 100) → (600, 100) → (600, 700) → (400, 700) → (400, 100) |
+| Posició inicial del guarda 1 **[v4.0]** | (400, 100), en estat Patrullant, mirant cap a (600, 100) |
+| Ruta del guarda 2 **[v3.0] [v4.0]** (tancada, sala de pintura) | (720, 60) → (960, 60) → (960, 240) → (720, 240) → (720, 60) |
+| Posició inicial del guarda 2 **[v4.0]** | (720, 60), en estat Patrullant, mirant cap a (960, 60) |
 
 Definicions que fan servir els requisits:
 - **Tocar**: dos quadrats o rectangles es toquen quan les seves àrees se solapen.
@@ -99,6 +105,8 @@ Patró: **Com a** [rol], **vull** [acció], **per a** [benefici].
 - **US-12 [v3.0]:** Com a jugador, vull que hi hagi dos guardes amb rutes diferents per a tenir un repte més difícil.
 - **US-13 [v3.0]:** Com a jugador, vull escriure el meu nom quan guanyo per a desar el meu temps al rànquing.
 - **US-14 [v3.0]:** Com a jugador, vull veure els 5 millors temps per a saber si he millorat i competir amb altres jugadors.
+- **US-15 [v4.0]:** Com a jugador, vull que el lladre, els guardes i les obres tinguin un aspecte reconeixible per a entendre d'un cop d'ull què és cada cosa.
+- **US-16 [v4.0]:** Com a jugador, vull un museu amb diverses sales i portes per a tenir més llocs on amagar-me i haver de planificar la ruta.
 
 ## 3. Models (Mermaid)
 
@@ -185,6 +193,20 @@ sequenceDiagram
     end
 ```
 
+### 3.4 Mapa de sales del museu [v4.0]
+
+Cada node és una sala i cada línia és una porta de 80 px d'amplada entre dues sales (coordenades del forat de la paret).
+
+```mermaid
+flowchart LR
+    A["Sala d'entrada<br/>inici del lladre"] -- "porta (140-220, y 420)" --- B["Vestíbul<br/>sortida"]
+    A -- "porta (x 330, 560-640)" --- C["Galeria central<br/>obra (500, 400) i guarda 1"]
+    B -- "porta (x 330, 300-380)" --- C
+    C -- "porta (x 650, 100-180)" --- D["Sala de pintura<br/>obra (900, 150) i guarda 2"]
+    C -- "porta (x 650, 420-500)" --- E["Sala d'escultura<br/>obra (850, 650)"]
+    E -- "porta (820-900, y 300)" --- D
+```
+
 ## 4. Requisits
 
 Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / hauria de / podrà + procés + objecte + [detalls]*.
@@ -206,12 +228,14 @@ Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / 
 | RF-11 | Tan aviat com el guarda en estat Tornant arribi a la seva ruta, el sistema ha de canviar el guarda a l'estat Patrullant. | US-07 |
 | RF-12 [v3.0] | Si el lladre és 4 s seguits dins el camp de visió d'algun guarda, el sistema ha d'acabar la partida amb derrota i mostrar el missatge "T'han atrapat". | US-08, US-12 |
 | RF-13 [v3.0] | Tan aviat com el lladre no sigui dins el camp de visió de cap guarda, el sistema ha de reiniciar a 0 el temps que el lladre porta dins el camp de visió. | US-08, US-12 |
-| RF-14 | El sistema ha de proveir al jugador la capacitat de veure un marcador amb el nombre d'obres robades (de 0 a 3) i el temps de partida en segons. | US-09 |
+| RF-14 | El sistema ha de proveir al jugador la capacitat de veure un marcador amb el nombre d'obres robades (de 0 a 3) i el temps de partida en segons. **[v4.0]** El marcador es mostra al panell lateral, al costat del rànquing, perquè no tapi el mapa. | US-09 |
 | RF-15 [v3.0] | El sistema ha de moure cada guarda per la seva pròpia ruta i aplicar a cada guarda, per separat, les regles RF-06 a RF-11. | US-12 |
 | RF-16 [v3.0] | Tan aviat com la partida acabi amb victòria, el sistema ha de proveir al jugador la capacitat d'escriure un nom i desar-lo al rànquing amb el temps de la partida en segons. | US-13 |
 | RF-17 [v3.0] | Si el nom, sense espais a l'inici ni al final, té 0 caràcters o més de 12, el sistema ha de rebutjar-lo i mostrar el missatge "Nom no vàlid". | US-13 |
 | RF-18 [v3.0] | Si la partida no ha acabat amb victòria o la puntuació ja s'ha desat, el sistema ha de rebutjar la petició de desar amb el missatge "No es pot desar la puntuació". | US-13 |
 | RF-19 [v3.0] | El sistema ha de proveir al jugador la capacitat de veure els 5 millors temps del rànquing, ordenats de menor a major, amb el nom i el temps en segons. | US-14 |
+| RF-20 [v4.0] | El sistema ha de dibuixar el lladre, cada guarda, les obres no robades, la sortida, les parets i el terra amb l'aspecte de l'apartat 1.1, i cada guarda girat cap a la seva direcció. | US-15 |
+| RF-21 [v4.0] | El sistema ha de carregar per defecte el nivell del museu de l'apartat 1.2, amb 5 sales connectades per portes de 80 px, en què totes les obres i la sortida són accessibles des de la posició inicial del lladre. | US-16 |
 
 ### 4.2 Requisits no funcionals (RNF)
 
@@ -224,6 +248,7 @@ Patró sintàctic SOPHIST: *[Si / Tan aviat com + condició] El sistema ha de / 
 | RNF-05 | El sistema ha de funcionar en la versió actual de Chrome i de Firefox sense instal·lar cap complement. | Portabilitat |
 | RNF-06 [v2.0] | El navegador ha de dibuixar el joc amb `requestAnimationFrame` i interpolar linealment les posicions del lladre i del guarda entre els dos últims estats rebuts de `/api/pas`. El JavaScript no ha de calcular cap regla del joc. | Usabilitat (US-11) |
 | RNF-07 [v3.0] | El sistema ha de guardar el rànquing al fitxer `data/ranquing.json`, de manera que es mantingui encara que es reiniciï el servidor Flask. | Persistència |
+| RNF-08 [v4.0] | El dibuix nou no ha de canviar la caixa de col·lisió de 20 × 20 px ni cap regla del joc: només canvien `src/nivell.py` (dades del nivell), `src/static/joc.js` i `src/templates/index.html`. No es fan servir imatges externes ni llibreries de dibuix. | Mantenibilitat |
 
 ## 5. Criteris d'acceptació i proves (Gherkin scenarios)
 
@@ -405,6 +430,25 @@ Escenari: GS-29 El rànquing buit (RF-19, RNF-07)
   Donat que el fitxer del rànquing no existeix
   Quan el jugador consulta el rànquing
   Llavors rep una llista buida
+
+# [v4.0] Mapa del museu (US-16)
+Escenari: GS-30 Cap element del nivell és dins una paret (RF-21)
+  Donat el nivell per defecte de l'apartat 1.2
+  Quan es comprova la posició inicial del lladre, les 3 obres i tots els punts de les rutes dels guardes
+  Llavors cap d'aquests quadrats de 20 × 20 px toca cap paret ni surt del mapa
+
+Escenari: GS-31 Totes les obres i la sortida són accessibles (RF-21)
+  Donat el nivell per defecte de l'apartat 1.2
+  Quan es recorren totes les posicions on pot anar el lladre des de (60, 740) amb passos de 4 px
+  Llavors el lladre pot tocar les 3 obres
+  I el lladre pot arribar a la sortida
+
+Escenari: GS-32 Cada guarda pot fer la seva ruta sencera (RF-06, RF-21)
+  Donat el nivell per defecte de l'apartat 1.2
+  I el lladre és fora del camp de visió de tots els guardes
+  Quan passen 1000 passos de joc
+  Llavors cada guarda ha arribat als 4 punts de la seva ruta
+  I cap guarda ha canviat d'estat
 ```
 
-Els requisits no funcionals es comproven d'aquesta manera: RNF-01 i RNF-04 amb tests de pytest que criden directament la lògica del joc, RNF-07 **[v3.0]** amb tests de pytest-flask que fan servir un fitxer de rànquing temporal, i RNF-02, RNF-03, RNF-05 i RNF-06 revisant el codi i provant el joc als dos navegadors.
+Els requisits no funcionals es comproven d'aquesta manera: RNF-01 i RNF-04 amb tests de pytest que criden directament la lògica del joc, RNF-07 **[v3.0]** amb tests de pytest-flask que fan servir un fitxer de rànquing temporal, RNF-08 **[v4.0]** comprovant que tots els tests GS-01..GS-29 continuen passant sense canviar `src/joc.py`, i RNF-02, RNF-03, RNF-05 i RNF-06 revisant el codi i provant el joc als dos navegadors.
