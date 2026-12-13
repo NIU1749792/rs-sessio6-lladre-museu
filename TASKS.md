@@ -57,7 +57,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (4.1 → 4.5).
 
 ### 4.A Mapa del museu
 - [x] Tasca 4.1: Canviar a `src/nivell.py` les obres, les 13 parets, les rutes i les posicions inicials dels dos guardes pels valors **[v4.0]** de l'apartat 1.2 de `SPECIFICATIONS.md`. No canviïs `src/joc.py`. (RF-21)
-- [ ] Tasca 4.2: Crear `test/test_nivell.py` amb els tests GS-30, GS-31 i GS-32 sobre el nivell per defecte i verificar que passen tots els tests. (RF-21, RF-06)
+- [x] Tasca 4.2: Crear `test/test_nivell.py` amb els tests GS-30, GS-31 i GS-32 sobre el nivell per defecte i verificar que passen tots els tests. (RF-21, RF-06)
 
 ### 4.B Aspecte
 - [ ] Tasca 4.3: Modificar `src/static/joc.js` perquè dibuixi el terra amb rajoles, les parets color pedra, la sortida com a porta verda amb el text "SORTIDA", les obres com a quadres amb marc daurat, el lladre amb antifaç i sac i cada guarda amb uniforme blau, gorra i llanterna girat cap a la seva direcció, amb una funció de dibuix per a cada element, mantenint la interpolació i el con de visió. (RF-20, RNF-08)
