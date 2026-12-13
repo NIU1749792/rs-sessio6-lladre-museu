@@ -61,7 +61,7 @@ Dependències: les tasques s'han d'executar en l'ordre indicat (4.1 → 4.5).
 
 ### 4.B Aspecte
 - [x] Tasca 4.3: Modificar `src/static/joc.js` perquè dibuixi el terra amb rajoles, les parets color pedra, la sortida com a porta verda amb el text "SORTIDA", les obres com a quadres amb marc daurat, el lladre amb antifaç i sac i cada guarda amb uniforme blau, gorra i llanterna girat cap a la seva direcció, amb una funció de dibuix per a cada element, mantenint la interpolació i el con de visió. (RF-20, RNF-08)
-- [ ] Tasca 4.4: Treure el marcador del Canvas i mostrar-lo al panell lateral de `src/templates/index.html`, a sobre del rànquing, amb els textos "Obres: X/3" i "Temps: N s". (RF-14 [v4.0])
+- [x] Tasca 4.4: Treure el marcador del Canvas i mostrar-lo al panell lateral de `src/templates/index.html`, a sobre del rànquing, amb els textos "Obres: X/3" i "Temps: N s". (RF-14 [v4.0])
 
 ### 4.C Validació
 - [ ] Tasca 4.5: Executar `python3 -m pytest test` i verificar que passen tots els tests (GS-01..GS-32 i els de l'API), comprovar que l'aplicació arrenca amb `python3 src/app.py` i indicar quins canvis caldria fer a `instruccions.txt` (sense modificar-lo).

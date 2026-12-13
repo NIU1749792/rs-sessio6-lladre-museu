@@ -42,6 +42,16 @@
       .panell section + section {
         margin-top: 20px;
       }
+      #marcador {
+        font-size: 18px;
+        font-weight: bold;
+      }
+      #marcador p {
+        margin: 0;
+      }
+      #marcador p + p {
+        margin-top: 4px;
+      }
       #zona-desar[hidden] {
         display: none;
       }
@@ -86,6 +96,11 @@
         <canvas id="joc" width="1000" height="800"></canvas>
       </div>
       <aside class="panell">
+        <section id="marcador" aria-live="polite">
+          <h2>Partida</h2>
+          <p id="marcador-obres">Obres: 0/3</p>
+          <p id="marcador-temps">Temps: 0 s</p>
+        </section>
         <section id="zona-desar" hidden>
           <h2>Desa la puntuació</h2>
           <form id="formulari-ranquing">

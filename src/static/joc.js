@@ -6,6 +6,8 @@ const campNom = document.getElementById("nom");
 const botoDesar = document.getElementById("boto-desar");
 const missatgeRanquing = document.getElementById("missatge-ranquing");
 const cosRanquing = document.getElementById("cos-ranquing");
+const marcadorObres = document.getElementById("marcador-obres");
+const marcadorTemps = document.getElementById("marcador-temps");
 const teclesPremudes = new Set();
 const teclesFletxa = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 let estat = null;
@@ -63,6 +65,8 @@ function actualitzarInterficie() {
   if (!estat) {
     return;
   }
+  marcadorObres.textContent = estat.marcador.obres_text;
+  marcadorTemps.textContent = estat.marcador.temps_text;
   zonaDesar.hidden = estat.resultat !== "victoria" || puntuacioDesada;
   if (estat.resultat !== "victoria") {
     missatgeRanquing.textContent = "";
@@ -431,11 +435,6 @@ function dibuixar() {
     dibuixarGuarda(guarda);
   }
   dibuixarLladre(lladre);
-
-  ctx.fillStyle = "#1a1a1a";
-  ctx.font = "20px Arial";
-  ctx.fillText(estat.marcador.obres_text, 840, 30);
-  ctx.fillText(estat.marcador.temps_text, 840, 58);
 
   if (estat.resultat !== "en_curs") {
     ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
