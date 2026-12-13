@@ -71,15 +71,35 @@ function interpolar(posicioAnterior, posicioActual, factor) {
   };
 }
 
+function guardesDe(nouEstat) {
+  if (!nouEstat) {
+    return [];
+  }
+  if (Array.isArray(nouEstat.guardes)) {
+    return nouEstat.guardes;
+  }
+  return nouEstat.guarda ? [nouEstat.guarda] : [];
+}
+
 function posicionsInterpolades() {
   const factor = factorInterpolacio();
   const lladre = estatAnterior
     ? interpolar(estatAnterior.lladre, estat.lladre, factor)
     : { x: estat.lladre.x, y: estat.lladre.y };
-  const guarda = estatAnterior
-    ? interpolar(estatAnterior.guarda, estat.guarda, factor)
-    : { x: estat.guarda.x, y: estat.guarda.y };
-  return { lladre, guarda };
+  const guardesActuals = guardesDe(estat);
+  const guardesAnteriors = guardesDe(estatAnterior);
+  const guardes = guardesActuals.map((guardaActual, index) => {
+    const posicio = guardesAnteriors[index]
+      ? interpolar(guardesAnteriors[index], guardaActual, factor)
+      : { x: guardaActual.x, y: guardaActual.y };
+    return {
+      x: posicio.x,
+      y: posicio.y,
+      direccio: guardaActual.direccio || [1, 0],
+      estat: guardaActual.estat,
+    };
+  });
+  return { lladre, guardes };
 }
 
 function dibuixarRectangleCentre(x, y, mida, color) {
@@ -107,7 +127,7 @@ function dibuixar() {
     return;
   }
 
-  const { lladre, guarda } = posicionsInterpolades();
+  const { lladre, guardes } = posicionsInterpolades();
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#efe7d2";
@@ -134,12 +154,12 @@ function dibuixar() {
     }
   }
 
-  dibuixarConVisio({
-    x: guarda.x,
-    y: guarda.y,
-    direccio: estat.guarda.direccio,
-  });
-  dibuixarRectangleCentre(guarda.x, guarda.y, 20, "#c0392b");
+  for (const guarda of guardes) {
+    dibuixarConVisio(guarda);
+  }
+  for (const guarda of guardes) {
+    dibuixarRectangleCentre(guarda.x, guarda.y, 20, "#c0392b");
+  }
   dibuixarRectangleCentre(lladre.x, lladre.y, 20, "#2c3e50");
 
   ctx.fillStyle = "#1a1a1a";

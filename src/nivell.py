@@ -18,7 +18,7 @@ VELOCITAT_LLADRE = 4
 VELOCITAT_GUARDA = 2
 
 NOMBRE_OBRES = 3
-NOMBRE_GUARDES = 1
+NOMBRE_GUARDES = 2
 
 RADI_VISIO = 100
 ANGLE_VISIO = 90
@@ -76,11 +76,39 @@ ESTAT_INICIAL_GUARDA = ESTAT_PATRULLANT
 # Vector de direcció: mira cap a (800, 250) des de (300, 250).
 DIRECCIO_INICIAL_GUARDA = (1, 0)
 
+RUTA_GUARDA_2 = [
+    (840, 60),
+    (970, 60),
+    (970, 240),
+    (840, 240),
+]
+
+POSICIO_GUARDA_2 = (840, 60)
+ESTAT_INICIAL_GUARDA_2 = ESTAT_PATRULLANT
+# Vector de direcció: mira cap a (970, 60) des de (840, 60).
+DIRECCIO_INICIAL_GUARDA_2 = (1, 0)
+
+GUARDES = [
+    {
+        "posicio": POSICIO_GUARDA,
+        "ruta": RUTA_GUARDA,
+        "estat": ESTAT_INICIAL_GUARDA,
+        "direccio": DIRECCIO_INICIAL_GUARDA,
+    },
+    {
+        "posicio": POSICIO_GUARDA_2,
+        "ruta": RUTA_GUARDA_2,
+        "estat": ESTAT_INICIAL_GUARDA_2,
+        "direccio": DIRECCIO_INICIAL_GUARDA_2,
+    },
+]
+
 NIVELL = {
     "lladre": POSICIO_LLADRE,
     "sortida": SORTIDA,
     "obres": OBRES,
     "parets": PARETS,
+    "guardes": GUARDES,
     "ruta_guarda": RUTA_GUARDA,
     "posicio_guarda": POSICIO_GUARDA,
     "estat_guarda": ESTAT_INICIAL_GUARDA,
